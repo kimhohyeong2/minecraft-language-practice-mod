@@ -12,6 +12,7 @@ import com.kotobacraft.core.reward.BuffSpec;
 import com.kotobacraft.core.reward.RewardPlanner;
 import com.kotobacraft.core.srs.PlayerKotobaState;
 import com.kotobacraft.core.srs.ResultOutcome;
+import com.kotobacraft.core.srs.SrsMath;
 import com.kotobacraft.core.srs.Tier;
 import com.kotobacraft.network.KotobaPayloads.ChallengeEnd;
 import com.kotobacraft.network.KotobaPayloads.ChallengeResult;
@@ -23,6 +24,7 @@ import com.kotobacraft.network.KotobaPayloads.WorldStatus;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -36,6 +38,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
@@ -466,6 +470,18 @@ public final class KotobaServer {
         boolean tracksMastery = c.kind.itemBound || c.kind == ChallengeKind.SHOUT;
         // Event challenges (lucky/haggle/shout) never cost items; a failed sealed item simply stays sealed.
         ResultOutcome o = s.state.apply(c.targetId, tier, now, cfg.cooldownScale, cfg.consecutiveFailsForDebuff, tracksMastery, phrase);
+        if (o.oldLevel() < SrsMath.MAX_LEVEL && o.newLevel() == SrsMath.MAX_LEVEL) {
+            if (c.kind.itemBound) {
+                Component mastered = Msg.mastered(entry);
+                if (mastered != null) p.sendSystemMessage(mastered);
+                p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.PLAYER_LEVELUP),
+                        SoundSource.PLAYERS, p.getX(), p.getY(), p.getZ(), 1.0f, 1.0f, p.getRandom().nextLong()));
+            }
+            long count = s.state.mastery.values().stream().filter(r -> r.level == SrsMath.MAX_LEVEL).count();
+            if (count % 10 == 0) {
+                p.level().getServer().getPlayerList().broadcastSystemMessage(Msg.masteryMilestone(p.getName().getString(), count), false);
+            }
+        }
 
         boolean itemLost = false;
         String message;

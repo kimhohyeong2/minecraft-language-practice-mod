@@ -71,6 +71,7 @@ public final class KotobaConfig {
     public String externalLexiconPath = "";
     public HudAnchor hudAnchor = HudAnchor.TOP_CENTER;
     public double hudScale = 1.0;
+    public double textScale = 1.25;
 
     /** Applies a preset: thresholds, pitch weight and default time limit. */
     public void applyPreset(Strictness preset) {
@@ -112,6 +113,7 @@ public final class KotobaConfig {
         micSensitivity = clamp(micSensitivity, 0.25, 4.0);
         ttsRate = (int) clamp(ttsRate, 80, 400);
         hudScale = clamp(hudScale, 0.5, 2.0);
+        textScale = clamp(textScale, 1.0, 2.0);
         return this;
     }
 

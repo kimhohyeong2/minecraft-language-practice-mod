@@ -96,6 +96,15 @@ final class Msg {
         return "言葉の盾！ 방패가 실수를 막았어요 (아이템·콤보 유지)";
     }
 
+    static Component mastered(com.kotobacraft.core.lexicon.LexiconEntry entry) {
+        String word = answerText(entry, false);
+        return word == null ? null : Component.literal("★ 마스터! " + word).withStyle(ChatFormatting.GOLD);
+    }
+
+    static Component masteryMilestone(String name, long count) {
+        return Component.literal("[言霊] " + name + "님이 단어 " + count + "개를 마스터했습니다!");
+    }
+
     static String skipped() {
         return "건너뜀 — 음성 엔진 오프라인 (아이템 유지)";
     }

@@ -18,6 +18,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,13 +42,40 @@ public final class ChallengeHud implements HudElement {
         PlayerKotobaState st = ClientState.get();
         float scale = (float) cfg.hudScale;
         int w = W;
-        int h = 128;
+        float textScale = (float) cfg.textScale;
+        String headline = a.hideWord() ? "？？？" : p.headline();
+        float headlineScale = Math.max(textScale, headline.length() <= 6 ? 1.9f : (headline.length() <= 10 ? 1.55f : 1.35f));
+        String furigana = a.hideReading() ? null : p.furigana();
+        String meaning = p.meaningKo() + (p.isJapanese() ? "" : "  (EN)")
+                + (a.hideReading() ? "   [" + KotobaKeys.label(KotobaKeys.HEAR) + "] 힌트" : "");
+        String keys = "[" + KotobaKeys.label(KotobaKeys.HEAR) + "] 듣기  "
+                + (cfg.micMode.wire.equals("ptt") && KotobaKeys.bound(KotobaKeys.TALK)
+                    ? "[" + KotobaKeys.label(KotobaKeys.TALK) + "] 말하기" : "말하면 자동 인식");
+        SpeechService svc = SpeechService.get();
+        String status = statusLine(a, svc);
+        List<FormattedCharSequence> readingLines = furigana == null || furigana.isBlank() ? List.of()
+                : font.split(Component.literal(furigana), (int) ((w - 16) / textScale));
+        List<FormattedCharSequence> wordLines = font.split(Component.literal(headline), (int) ((w - 16) / headlineScale));
+        List<FormattedCharSequence> meaningLines = font.split(Component.literal(meaning), (int) ((w - 16) / textScale));
+        List<FormattedCharSequence> footerLines = font.split(Component.literal(status.isEmpty() ? keys : keys + "   " + status),
+                (int) ((w - 23) / textScale));
+        int lineHeight = (int) Math.ceil(font.lineHeight * textScale);
+        int headlineLineHeight = (int) Math.ceil(font.lineHeight * headlineScale);
+        int y = 4;
+        int readingY = y + 28;
+        int wordY = readingY + readingLines.size() * lineHeight + (readingLines.isEmpty() ? 0 : 2);
+        int meaningY = wordY + wordLines.size() * headlineLineHeight + 2;
+        int diagramY = meaningY + meaningLines.size() * lineHeight + 5;
+        int oy = diagramY + 28;
+        int footerY = oy + 28;
+        int resultY = footerY + footerLines.size() * lineHeight + 3;
+        int h = resultY - y + 2;
+        if (a.end != null) h += (int) Math.ceil(font.lineHeight * 2.6f) + font.lineHeight + 3;
         int x = switch (cfg.hudAnchor) {
             case TOP_LEFT -> 4;
             case TOP_RIGHT -> Math.round(guiWidth / scale) - w - 4;
             default -> Math.round(guiWidth / scale / 2f - w / 2f);
         };
-        int y = 4;
         g.pose().pushMatrix();
         g.pose().scale(scale, scale);
 
@@ -56,7 +85,7 @@ public final class ChallengeHud implements HudElement {
             default -> KotobaDraw.STONE;
         };
         boolean dark = pal != KotobaDraw.PARCHMENT;
-        int text = pal.text();
+        int text = dark ? 0xFFFFFFFF : 0xFF21180F;
         int sub = dark ? 0xFFB8B8B8 : 0xFF6B5330;
         KotobaDraw.panel(g, x, y, w, h, pal);
         int fever = st.activeFeverLevel(now);
@@ -89,31 +118,24 @@ public final class ChallengeHud implements HudElement {
 
         // --- prompt: headline + furigana + Korean
         int cx = x + w / 2;
-        String headline = a.hideWord() ? "？？？" : p.headline();
-        String furigana = a.hideReading() ? null : p.furigana();
-        float hs = headline.length() <= 6 ? 1.7f : (headline.length() <= 10 ? 1.25f : 1.0f);
-        int hy = y + 27;
-        int used = KotobaDraw.ruby(g, font, headline, furigana, cx, hy, hs, text, dark ? 0xFFDDDDDD : 0xFF5A4020, dark);
-        String meaning = p.meaningKo() + (p.isJapanese() ? "" : "  (EN)")
-                + (a.hideReading() ? "   [" + KotobaKeys.label(KotobaKeys.HEAR) + "] 힌트" : "");
-        g.text(font, meaning, cx - font.width(meaning) / 2, hy + used + 2, sub, false);
+        drawLines(g, font, readingLines, cx, readingY, textScale, text, true);
+        drawLines(g, font, wordLines, cx, wordY, headlineScale, text, true);
+        drawLines(g, font, meaningLines, cx, meaningY, textScale, text, true);
 
         // --- pitch accent diagram
-        int dy = y + 68;
         if (!p.morae().isEmpty() && !p.contour().isEmpty()) {
             int n = Math.min(p.morae().size(), p.contour().size());
             int cell = Math.max(10, Math.min(16, (w - 20) / Math.max(1, n)));
             List<String> measured = measuredLabels(a.lastEval);
             List<String> labels = a.hideReading() ? java.util.Collections.nCopies(p.morae().size(), "・") : p.morae();
-            KotobaDraw.pitchDiagram(g, font, cx - n * cell / 2, dy - 4, labels, p.contour(), measured, cell,
+            KotobaDraw.pitchDiagram(g, font, cx - n * cell / 2, diagramY, labels, p.contour(), measured, cell,
                     dark ? 0xFFDDDDDD : 0xFF5A4020, text);
         }
 
         // --- oscilloscope: expected contour + live waveform + live/result F0
-        int ox = x + 8, oy = y + 92, ow = w - 16, oh = 18;
+        int ox = x + 8, ow = w - 16, oh = 18;
         KotobaDraw.inset(g, ox, oy, ow, oh, 0xFF101418);
         KotobaDraw.contourGuide(g, ox + 2, oy + 1, ow - 4, oh - 2, p.contour(), 0x55FFC72C);
-        SpeechService svc = SpeechService.get();
         boolean capturing = svc.recorder().isCapturing();
         if (svc.recorder().isOpen()) {
             KotobaDraw.waveform(g, ox + 1, oy + 1, ow - 2, oh - 2, svc.recorder().levelHistory(), capturing ? 0xFF4FD16A : 0x8040A050);
@@ -126,32 +148,35 @@ public final class ChallengeHud implements HudElement {
 
         // --- timer gauge
         float frac = a.end != null ? 0f : a.remainingFraction(now);
-        KotobaDraw.gauge(g, x + 8, y + 112, w - 16, 5, frac, now);
+        KotobaDraw.gauge(g, x + 8, oy + oh + 2, w - 16, 5, frac, now);
 
         // --- footer: keys + status
-        String keys = "[" + KotobaKeys.label(KotobaKeys.HEAR) + "] 듣기  "
-                + (cfg.micMode.wire.equals("ptt") && KotobaKeys.bound(KotobaKeys.TALK)
-                    ? "[" + KotobaKeys.label(KotobaKeys.TALK) + "] 말하기" : "말하면 자동 인식");
-        g.text(font, keys, x + 8, y + 119, sub, false);
-        if (capturing && (now / 300) % 2 == 0) g.fill(x + w - 12, y + 120, x + w - 7, y + 125, KotobaDraw.RED);
-        String status = statusLine(a, svc);
-        if (!status.isEmpty()) {
-            int sw = font.width(status);
-            int sx = Math.max(x + 8, x + w - 14 - sw);
-            if (sw < w - 16 - font.width(keys) - 4) g.text(font, status, sx, y + 119, a.attemptsLeft < cfg.attemptsPerChallenge ? 0xFFFF9C6B : text, false);
-        }
+        drawLines(g, font, footerLines, x + 8, footerY, textScale, text, false);
+        if (capturing && (now / 300) % 2 == 0) g.fill(x + w - 12, footerY + 1, x + w - 7, footerY + 6, KotobaDraw.RED);
 
         // --- feedback strip under the card
         String feedback = a.end != null ? a.end.message() : (a.lastEval != null ? a.lastEval.feedbackKo : svc.notice());
         if (feedback != null && !feedback.isBlank()) {
-            List<String> lines = wrap(font, feedback, w - 8);
+            List<FormattedCharSequence> lines = font.split(Component.literal(feedback), (int) ((w - 12) / textScale));
             int fy = y + h + 2;
-            g.fill(x + 2, fy, x + w - 2, fy + lines.size() * 10 + 3, 0xC0000000);
-            for (int i = 0; i < lines.size(); i++) g.text(font, lines.get(i), x + 6, fy + 2 + i * 10, 0xFFEFEFEF, false);
+            g.fill(x + 2, fy, x + w - 2, fy + lines.size() * lineHeight + 4, 0xC0000000);
+            drawLines(g, font, lines, x + 6, fy + 2, textScale, 0xFFFFFFFF, false);
         }
 
         // --- result stamp
-        if (a.end != null) resultStamp(g, font, a, x, y, w, now);
+        if (a.end != null) resultStamp(g, font, a, x, resultY, w, now);
+        g.pose().popMatrix();
+    }
+
+    private static void drawLines(GuiGraphicsExtractor g, Font font, List<FormattedCharSequence> lines,
+                                  int x, int y, float scale, int color, boolean centered) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(scale, scale);
+        for (int i = 0; i < lines.size(); i++) {
+            FormattedCharSequence line = lines.get(i);
+            g.text(font, line, centered ? -font.width(line) / 2 : 0, i * font.lineHeight, color, true);
+        }
         g.pose().popMatrix();
     }
 
@@ -183,10 +208,10 @@ public final class ChallengeHud implements HudElement {
         float pop = Math.min(1f, (now - a.endShownAtMs) / 180f);
         float sc = 2.6f - 0.6f * pop;
         float sw = font.width(s) * sc;
-        KotobaDraw.scaledText(g, font, s, x + w / 2f - sw / 2f, y + 44, sc, c, true);
+        KotobaDraw.scaledText(g, font, s, x + w / 2f - sw / 2f, y, sc, c, true);
         if (a.lastEval != null && t != Tier.SKIPPED && !a.lastEval.offlineMock) {
             String sc2 = String.format("発音 %d%%  アクセント %d%%", Math.round(a.lastEval.pronunciationScore * 100), Math.round(a.lastEval.pitchScore * 100));
-            g.text(font, sc2, x + w / 2 - font.width(sc2) / 2, y + 44 + Math.round(font.lineHeight * sc) + 1, 0xFFFFFFFF, true);
+            g.text(font, sc2, x + w / 2 - font.width(sc2) / 2, y + Math.round(font.lineHeight * sc) + 1, 0xFFFFFFFF, true);
         }
     }
 
