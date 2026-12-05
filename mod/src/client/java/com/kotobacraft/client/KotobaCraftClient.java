@@ -37,6 +37,7 @@ public class KotobaCraftClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         KotobaKeys.register();
+        SpeechService.get().recorder().configure(KotobaCraft.config().micDevice, KotobaCraft.config().micSensitivity);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(KotobaCraft.MOD_ID, "challenge"), new ChallengeHud());
 
         ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.ChallengeStart.TYPE, (p, ctx) -> ChallengeController.onStart(p));

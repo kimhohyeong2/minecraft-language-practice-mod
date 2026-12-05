@@ -38,7 +38,7 @@ public final class KotobaSettingsScreen extends Screen {
     protected void init() {
         pw = Math.min(width - 12, 340);
         int rowH = height < 300 ? 21 : 24;
-        ph = Math.min(height - 12, 30 + rowH * 9 + 14);
+        ph = Math.min(height - 12, 30 + rowH * 10 + 14);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         int colW = (pw - 30) / 2;
@@ -92,8 +92,33 @@ public final class KotobaSettingsScreen extends Screen {
                 com.kotobacraft.client.KotobaCraftClient.requestWorldEnabled(!com.kotobacraft.server.WorldToggle.enabled());
         }).bounds(px + 10, y0 + rowH * 7, pw - 20, bh).build());
 
+        // ---- microphone: device + sensitivity (live meter is drawn next to the status line)
+        devices = new java.util.ArrayList<>();
+        devices.add("");
+        devices.addAll(com.kotobacraft.audio.AudioRecorder.captureDevices());
+        devices.remove("Default Audio Device");
+        if (!devices.contains(cfg.micDevice)) devices.add(cfg.micDevice);
+        Button dev = Button.builder(Component.literal(deviceLabel()), b -> {
+            int i = devices.indexOf(cfg.micDevice);
+            cfg.micDevice = devices.get((i + 1) % devices.size());
+            b.setMessage(Component.literal(deviceLabel()));
+            SpeechService.get().recorder().configure(cfg.micDevice, cfg.micSensitivity);
+            SpeechService.get().recorder().open();
+        }).bounds(lx, y0 + rowH * 8, colW, bh).build();
+        dev.setTooltip(Tooltip.create(Component.literal("눌러서 입력 장치 바꾸기. 아래 막대가 말할 때 움직이는 장치를 고르세요.")));
+        addRenderableWidget(dev);
+        Slider sens = new Slider(rx, y0 + rowH * 8, colW, bh, "마이크 감도", 0.25, 4.0, 0.25, cfg.micSensitivity,
+                v -> {
+                    cfg.micSensitivity = v;
+                    SpeechService.get().recorder().configure(cfg.micDevice, v);
+                }, v -> String.format("×%.2f", v));
+        sens.setTooltip(Tooltip.create(Component.literal("말해도 반응이 없으면 올리고, 잡음에 반응하면 내리세요. 막대가 노란 선을 넘어야 말소리로 인식돼요.")));
+        addRenderableWidget(sens);
+        SpeechService.get().recorder().configure(cfg.micDevice, cfg.micSensitivity);
+        SpeechService.get().recorder().open();
+
         // ---- bottom buttons
-        int by = y0 + rowH * 8;
+        int by = y0 + rowH * 9;
         int b3 = (pw - 26) / 3;
         addRenderableWidget(Button.builder(Component.literal("엔진 테스트"), b -> testSidecar()).bounds(px + 10, by, b3, bh).build());
         addRenderableWidget(Button.builder(Component.literal("마이크 테스트"), b -> testMic()).bounds(px + 13 + b3, by, b3, bh).build());
@@ -101,6 +126,12 @@ public final class KotobaSettingsScreen extends Screen {
     }
 
     private Button worldButton;
+    private java.util.List<String> devices = new java.util.ArrayList<>();
+
+    private String deviceLabel() {
+        String d = cfg.micDevice == null || cfg.micDevice.isEmpty() ? "시스템 기본" : cfg.micDevice;
+        return "마이크: " + d;
+    }
 
     private static String worldLabel() {
         if (!com.kotobacraft.client.KotobaCraftClient.worldKnown) return "이 월드: 월드에 들어가면 켜고 끌 수 있어요";
@@ -153,6 +184,21 @@ public final class KotobaSettingsScreen extends Screen {
         g.text(f, preset, px + pw - 10 - f.width(preset), py + 9, 0xFF606060, false);
         String status = testStatus.isEmpty() ? KotobaBookScreen.sidecarStatus() : testStatus;
         g.text(f, f.plainSubstrByWidth(status, pw - 20), px + 10, py + ph - 12, 0xFF404040, false);
+        // live mic meter: green bar = current loudness, yellow line = speech-detection threshold
+        {
+            SpeechService svc = SpeechService.get();
+            int mx = px + pw - 110, my = py + ph - 46, mw = 100, mh = 8;
+            KotobaDraw.inset(g, mx, my, mw, mh, 0xFF101418);
+            double scale = 0.08; // full bar = 0.08 RMS
+            double lvl = Math.min(1.0, svc.recorder().currentLevel() / scale);
+            double th = Math.min(1.0, svc.recorder().currentThreshold() / scale);
+            int lw = (int) Math.round((mw - 2) * lvl);
+            boolean over = svc.recorder().currentLevel() >= svc.recorder().currentThreshold();
+            g.fill(mx + 1, my + 1, mx + 1 + lw, my + mh - 1, over ? 0xFF4FD16A : 0xFF2E6B3A);
+            int tx = mx + 1 + (int) Math.round((mw - 2) * th);
+            g.fill(tx, my - 1, tx + 1, my + mh + 1, 0xFFFFC72C);
+            g.text(f, svc.recorder().isOpen() ? "마이크" : "마이크 꺼짐", mx - f.width("마이크 꺼짐") - 4, my, 0xFF404040, false);
+        }
         if (System.currentTimeMillis() < micTestUntil) {
             SpeechService svc = SpeechService.get();
             int ox = px + pw - 110, oy = py + ph - 32, ow = 100, oh = 16;

@@ -49,7 +49,18 @@ public final class VadDetector {
      * speech on it can stay under 0.015), never above {@link #MAX_THRESHOLD}. The configured value is only a cap
      * on the low end when it is lower than the relative one.
      */
+    private double sensitivity = 1.0;
+
+    /** >1 = more sensitive (lower threshold). */
+    public void setSensitivity(double s) {
+        if (s > 0 && Double.isFinite(s)) sensitivity = s;
+    }
+
     public double threshold() {
+        return rawThreshold() / sensitivity;
+    }
+
+    private double rawThreshold() {
         double relative = Math.max(MIN_THRESHOLD, noiseFloor * 3.5);
         return Math.min(Math.max(relative, Math.min(baseThreshold, MIN_THRESHOLD)), MAX_THRESHOLD);
     }

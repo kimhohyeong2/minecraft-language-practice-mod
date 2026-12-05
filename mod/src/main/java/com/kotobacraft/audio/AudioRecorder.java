@@ -74,16 +74,73 @@ public final class AudioRecorder implements AutoCloseable {
     public Mode mode() { return mode; }
     public String lastError() { return lastError; }
 
-    /** Opens the default microphone. Returns false (and sets {@link #lastError()}) when unavailable. */
+    private volatile String device = "";
+    private volatile double sensitivity = 1.0;
+
+    /** Names of the inputs that can record 16 kHz mono (for the settings screen). */
+    public static java.util.List<String> captureDevices() {
+        DataLine.Info info = new DataLine.Info(TargetDataLine.class, FORMAT);
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (javax.sound.sampled.Mixer.Info mi : AudioSystem.getMixerInfo()) {
+            try {
+                if (AudioSystem.getMixer(mi).isLineSupported(info) && !out.contains(mi.getName())) out.add(mi.getName());
+            } catch (Exception ignored) {
+            }
+        }
+        return out;
+    }
+
+    /** Picks the input device ("" = system default) and sensitivity; reopens the mic if the device changed. */
+    public void configure(String deviceName, double micSensitivity) {
+        sensitivity = micSensitivity;
+        String d = deviceName == null ? "" : deviceName;
+        if (!d.equals(device)) {
+            device = d;
+            boolean wasOpen = isOpen();
+            close();
+            if (wasOpen) open();
+        }
+    }
+
+    /** Current speech-detection threshold (for the live meter). */
+    public double currentThreshold() {
+        VadDetector v = vad;
+        if (v != null && mode == Mode.VAD) return v.threshold();
+        VadDetector probe = new VadDetector(0.006, FRAME_MS);
+        probe.seedNoiseFloor(ambientRms());
+        probe.setSensitivity(sensitivity);
+        return probe.threshold();
+    }
+
+    /** Latest frame loudness 0..1 (same scale as the threshold). */
+    public double currentLevel() {
+        synchronized (recentRms) {
+            if (recentCount == 0) return 0;
+            return recentRms[(recentPos - 1 + recentRms.length) % recentRms.length];
+        }
+    }
+
+    /** Opens the chosen (or default) microphone. Returns false (and sets {@link #lastError()}) when unavailable. */
     public synchronized boolean open() {
         if (isOpen()) return true;
         try {
             DataLine.Info info = new DataLine.Info(TargetDataLine.class, FORMAT);
-            if (!AudioSystem.isLineSupported(info)) {
-                lastError = "no microphone supporting 16 kHz mono PCM";
-                return false;
+            TargetDataLine l = null;
+            if (!device.isEmpty()) {
+                for (javax.sound.sampled.Mixer.Info mi : AudioSystem.getMixerInfo()) {
+                    if (mi.getName().equals(device) && AudioSystem.getMixer(mi).isLineSupported(info)) {
+                        l = (TargetDataLine) AudioSystem.getMixer(mi).getLine(info);
+                        break;
+                    }
+                }
             }
-            TargetDataLine l = (TargetDataLine) AudioSystem.getLine(info);
+            if (l == null) {
+                if (!AudioSystem.isLineSupported(info)) {
+                    lastError = "no microphone supporting 16 kHz mono PCM";
+                    return false;
+                }
+                l = (TargetDataLine) AudioSystem.getLine(info);
+            }
             l.open(FORMAT, FRAME_BYTES * 8);
             l.start();
             line = l;
@@ -94,7 +151,7 @@ public final class AudioRecorder implements AutoCloseable {
             thread = t;
             t.start();
             lastError = "";
-            com.kotobacraft.KotobaCraft.LOGGER.info("[KotobaCraft] microphone opened");
+            com.kotobacraft.KotobaCraft.LOGGER.info("[KotobaCraft] microphone opened: {}", device.isEmpty() ? "system default" : device);
             return true;
         } catch (LineUnavailableException | SecurityException | IllegalArgumentException e) {
             lastError = "microphone unavailable: " + e.getMessage();
@@ -106,6 +163,7 @@ public final class AudioRecorder implements AutoCloseable {
     public synchronized void armVad(double threshold, Consumer<byte[]> onUtterance) {
         vad = new VadDetector(threshold, FRAME_MS);
         vad.seedNoiseFloor(ambientRms());
+        vad.setSensitivity(sensitivity);
         peakSinceArm = 0;
         armedAtMs = System.currentTimeMillis();
         recent.clear();

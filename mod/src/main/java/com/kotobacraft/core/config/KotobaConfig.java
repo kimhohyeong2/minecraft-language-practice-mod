@@ -55,6 +55,10 @@ public final class KotobaConfig {
     // --- audio / sidecar ---
     public MicMode micMode = MicMode.VAD;
     public double vadThreshold = 0.006;
+    /** Capture device name as Java Sound lists it; empty = the system default input. */
+    public String micDevice = "";
+    /** 0.25 (needs a loud voice) .. 4 (picks up whispers): divides the speech-detection threshold. */
+    public double micSensitivity = 1.0;
     public int ttsRate = 175;
     public boolean autoPlayTts = false;
     public String sidecarUrl = "http://127.0.0.1:28765";
@@ -104,6 +108,8 @@ public final class KotobaConfig {
         luckyChance = clamp(luckyChance, 0.0, 1.0);
         villagerHaggleCooldownSec = (int) clamp(villagerHaggleCooldownSec, 10, 7200);
         vadThreshold = clamp(vadThreshold, 0.002, 0.5);
+        if (micDevice == null) micDevice = "";
+        micSensitivity = clamp(micSensitivity, 0.25, 4.0);
         ttsRate = (int) clamp(ttsRate, 80, 400);
         hudScale = clamp(hudScale, 0.5, 2.0);
         return this;

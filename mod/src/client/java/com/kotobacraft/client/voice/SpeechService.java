@@ -33,6 +33,7 @@ public final class SpeechService {
 
     public void applyConfig(KotobaConfig cfg) {
         client.setBaseUrl(cfg.sidecarUrl);
+        recorder.configure(cfg.micDevice, cfg.micSensitivity);
         client.health();
     }
 
