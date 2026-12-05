@@ -54,7 +54,7 @@ public final class KotobaConfig {
 
     // --- audio / sidecar ---
     public MicMode micMode = MicMode.VAD;
-    public double vadThreshold = 0.012;
+    public double vadThreshold = 0.006;
     public int ttsRate = 175;
     public boolean autoPlayTts = false;
     public String sidecarUrl = "http://127.0.0.1:28765";

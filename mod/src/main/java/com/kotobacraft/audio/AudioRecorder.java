@@ -25,6 +25,12 @@ public final class AudioRecorder implements AutoCloseable {
     public enum Mode { IDLE, VAD, MANUAL }
 
     private final PcmRingBuffer preroll = PcmRingBuffer.forMillis(PREROLL_MS, SAMPLE_RATE);
+    /** Last 4 s of mic audio for the fallback "let the engine decide" submit when VAD never fires. */
+    private final PcmRingBuffer recent = PcmRingBuffer.forMillis(4000, SAMPLE_RATE);
+    /** Loudest frame since VAD was armed (fallback decision + diagnostics). */
+    private volatile double peakSinceArm;
+    private volatile long armedAtMs;
+    private volatile long lastLevelLogMs;
     private final float[] levels = new float[HISTORY];
     private final float[] pitch = new float[HISTORY];
     private int histPos;
@@ -100,6 +106,9 @@ public final class AudioRecorder implements AutoCloseable {
     public synchronized void armVad(double threshold, Consumer<byte[]> onUtterance) {
         vad = new VadDetector(threshold, FRAME_MS);
         vad.seedNoiseFloor(ambientRms());
+        peakSinceArm = 0;
+        armedAtMs = System.currentTimeMillis();
+        recent.clear();
         com.kotobacraft.KotobaCraft.LOGGER.info("[KotobaCraft] listening: noise={} threshold={}",
                 String.format("%.4f", ambientRms()), String.format("%.4f", vad.threshold()));
         listener = onUtterance;
@@ -122,6 +131,28 @@ public final class AudioRecorder implements AutoCloseable {
         if (mode != Mode.MANUAL) return;
         deliver();
         mode = Mode.IDLE;
+    }
+
+    public double peakSinceArm() { return peakSinceArm; }
+    public long armedAtMs() { return armedAtMs; }
+
+    /**
+     * Fallback when VAD didn't trigger: hand over the last 4 s if anything clearly louder than the room was heard.
+     * Returns null when there is nothing worth sending (or VAD is mid-utterance).
+     */
+    public synchronized byte[] takeRecentIfVoiced() {
+        if (mode != Mode.VAD || capturing) return null;
+        double noise = ambientRms();
+        if (peakSinceArm < Math.max(0.002, noise * 2.5)) return null;
+        byte[] data = recent.snapshot();
+        Consumer<byte[]> l = listener;
+        mode = Mode.IDLE;
+        listener = null;
+        recent.clear();
+        com.kotobacraft.KotobaCraft.LOGGER.info("[KotobaCraft] VAD missed it (peak={} threshold={}): sending last {} ms to the engine",
+                String.format("%.4f", peakSinceArm), String.format("%.4f", vad == null ? 0 : vad.threshold()), data.length * 1000L / (SAMPLE_RATE * 2));
+        if (l != null && data.length > 0) l.accept(data);
+        return data;
     }
 
     public synchronized void disarm() {
@@ -182,6 +213,16 @@ public final class AudioRecorder implements AutoCloseable {
             histPos = (histPos + 1) % HISTORY;
         }
         synchronized (this) {
+            if (!ignored && mode == Mode.VAD) {
+                recent.write(frame, 0, frame.length);
+                if (rms > peakSinceArm) peakSinceArm = rms;
+                long t = System.currentTimeMillis();
+                if (t - lastLevelLogMs > 3000) {
+                    lastLevelLogMs = t;
+                    com.kotobacraft.KotobaCraft.LOGGER.info("[KotobaCraft] mic level: peak={} noise={} threshold={}",
+                            String.format("%.4f", peakSinceArm), String.format("%.4f", ambientRms()), String.format("%.4f", vad.threshold()));
+                }
+            }
             if (ignored && mode == Mode.VAD && !capturing) {
                 preroll.clear();
                 return;

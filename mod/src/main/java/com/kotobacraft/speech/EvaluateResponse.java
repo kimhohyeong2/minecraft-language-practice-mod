@@ -21,6 +21,8 @@ public final class EvaluateResponse {
     public transient boolean offlineMock;
     /** Not part of the wire contract: mock evaluator asks the player to try again (nothing voiced). */
     public transient boolean retry;
+    /** Not part of the wire contract: audio came from the no-VAD fallback, so a miss doesn't use up an attempt. */
+    public transient boolean softFail;
 
     public static final class MoraResult {
         public String mora = "";

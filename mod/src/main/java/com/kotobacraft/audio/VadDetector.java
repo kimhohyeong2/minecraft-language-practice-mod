@@ -44,9 +44,17 @@ public final class VadDetector {
     /** Noise floor can't climb past this, otherwise quiet speech would slowly be learned as "noise". */
     static final double MAX_NOISE = MAX_THRESHOLD / 3.0;
 
+    /**
+     * Relative to the room: 3.5x the noise floor, never below 0.004 (a quiet laptop mic idles near 0.0007 and soft
+     * speech on it can stay under 0.015), never above {@link #MAX_THRESHOLD}. The configured value is only a cap
+     * on the low end when it is lower than the relative one.
+     */
     public double threshold() {
-        return Math.min(Math.max(baseThreshold, noiseFloor * 3.0), Math.max(baseThreshold, MAX_THRESHOLD));
+        double relative = Math.max(MIN_THRESHOLD, noiseFloor * 3.5);
+        return Math.min(Math.max(relative, Math.min(baseThreshold, MIN_THRESHOLD)), MAX_THRESHOLD);
     }
+
+    static final double MIN_THRESHOLD = 0.004;
 
     public boolean inSpeech() {
         return inSpeech;

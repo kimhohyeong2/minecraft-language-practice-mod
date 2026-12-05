@@ -67,6 +67,7 @@ public final class VoiceAttempt {
         if (mode == MicMode.VAD) {
             rec.armVad(cfg().vadThreshold, this::onCaptured);
             rec.suppressFor(CUE_MS);
+            scheduleFallback();
             status = "듣는 중… 말해 보세요 (자동 감지)";
         } else {
             status = "[" + com.kotobacraft.client.KotobaKeys.label(com.kotobacraft.client.KotobaKeys.TALK) + "] 를 누른 채로 말하세요";
@@ -84,6 +85,22 @@ public final class VoiceAttempt {
         java.util.concurrent.CompletableFuture.delayedExecutor(windowMs, java.util.concurrent.TimeUnit.MILLISECONDS)
                 .execute(() -> Minecraft.getInstance().execute(() -> { if (!cancelled) pttRelease(); }));
     }
+
+    /** Every 4 s without a VAD trigger, let the speech engine judge the last 4 s itself, so listening never stalls. */
+    private void scheduleFallback() {
+        java.util.concurrent.CompletableFuture.delayedExecutor(FALLBACK_MS, java.util.concurrent.TimeUnit.MILLISECONDS).execute(() -> {
+            if (cancelled || phase != Phase.LISTENING) return;
+            AudioRecorder rec = svc().recorder();
+            fallback = true;
+            if (rec.isCapturing() || rec.takeRecentIfVoiced() == null) {
+                fallback = false;
+                scheduleFallback();
+            }
+        });
+    }
+
+    static final long FALLBACK_MS = 4000;
+    private volatile boolean fallback;
 
     private boolean useSidecarRecorder() {
         return cfg().micMode == MicMode.SIDECAR_FALLBACK || !svc().recorder().isOpen();
@@ -169,6 +186,7 @@ public final class VoiceAttempt {
     }
 
     private void deliver(EvaluateResponse r) {
+        r.softFail = fallback;
         Minecraft.getInstance().execute(() -> {
             if (cancelled) return;
             phase = Phase.DONE;
