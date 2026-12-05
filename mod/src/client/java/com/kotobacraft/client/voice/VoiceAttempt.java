@@ -130,6 +130,7 @@ public final class VoiceAttempt {
 
     private void onCaptured(byte[] pcm) {
         if (cancelled) return;
+        com.kotobacraft.KotobaCraft.LOGGER.info("[KotobaCraft] captured {} ms of speech", pcm.length * 1000L / (AudioRecorder.SAMPLE_RATE * 2));
         phase = Phase.EVALUATING;
         status = "평가 중…";
         evaluate(pcm, AudioRecorder.SAMPLE_RATE);

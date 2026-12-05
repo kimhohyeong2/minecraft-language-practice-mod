@@ -41,8 +41,21 @@ public final class AudioRecorder implements AutoCloseable {
     private short[] prevFrame = new short[0];
     /** Frames before this time are ignored (our own cue sounds / TTS coming out of the speakers). */
     private volatile long ignoreUntilMs;
-    /** Running estimate of the room noise RMS, updated on every quiet frame even while idle. */
-    private volatile double ambientRms = 0.005;
+    /** Recent frame loudness (3 s) used to estimate the room noise; speech is ignored by taking a low percentile. */
+    private final double[] recentRms = new double[150];
+    private int recentPos;
+    private int recentCount;
+
+    /** Room noise = 20th percentile of the last 3 s, so talking (or game sounds peaking) can't raise it. */
+    public double ambientRms() {
+        double[] copy;
+        synchronized (recentRms) {
+            if (recentCount < 10) return 0.005;
+            copy = java.util.Arrays.copyOf(recentRms, recentCount);
+        }
+        java.util.Arrays.sort(copy);
+        return copy[(int) (copy.length * 0.2)];
+    }
 
     /** Don't treat anything heard for the next {@code ms} as speech (and keep it out of the pre-roll). */
     public void suppressFor(long ms) {
@@ -75,6 +88,7 @@ public final class AudioRecorder implements AutoCloseable {
             thread = t;
             t.start();
             lastError = "";
+            com.kotobacraft.KotobaCraft.LOGGER.info("[KotobaCraft] microphone opened");
             return true;
         } catch (LineUnavailableException | SecurityException | IllegalArgumentException e) {
             lastError = "microphone unavailable: " + e.getMessage();
@@ -85,7 +99,9 @@ public final class AudioRecorder implements AutoCloseable {
     /** Arms voice-activity detection: the next detected utterance (with pre-roll) is delivered to {@code onUtterance}. */
     public synchronized void armVad(double threshold, Consumer<byte[]> onUtterance) {
         vad = new VadDetector(threshold, FRAME_MS);
-        vad.seedNoiseFloor(ambientRms);
+        vad.seedNoiseFloor(ambientRms());
+        com.kotobacraft.KotobaCraft.LOGGER.info("[KotobaCraft] listening: noise={} threshold={}",
+                String.format("%.4f", ambientRms()), String.format("%.4f", vad.threshold()));
         listener = onUtterance;
         resetCapture();
         mode = Mode.VAD;
@@ -153,7 +169,13 @@ public final class AudioRecorder implements AutoCloseable {
         float f0 = PitchTracker.estimateF0(win, 0, win.length, SAMPLE_RATE);
         prevFrame = s;
         boolean ignored = System.currentTimeMillis() < ignoreUntilMs;
-        if (!ignored && !capturing) ambientRms = ambientRms * 0.97 + Math.min(rms, 0.2) * 0.03;
+        if (!ignored) {
+            synchronized (recentRms) {
+                recentRms[recentPos] = rms;
+                recentPos = (recentPos + 1) % recentRms.length;
+                recentCount = Math.min(recentCount + 1, recentRms.length);
+            }
+        }
         synchronized (levels) {
             levels[histPos] = (float) Math.min(1.0, rms * 4.0);
             pitch[histPos] = f0;

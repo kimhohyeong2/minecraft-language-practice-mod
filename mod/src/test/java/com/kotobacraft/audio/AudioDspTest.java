@@ -124,4 +124,16 @@ class AudioDspTest {
         for (int i = 0; i < 5 && ev == VadDetector.Event.NONE; i++) ev = noisy.feed(0.2);
         assertEquals(VadDetector.Event.SPEECH_START, ev, "real speech still starts a capture");
     }
+
+    @Test
+    void vadKeepsHearingSpeechEvenAfterLoudRoom() {
+        VadDetector v = new VadDetector(0.012, 20);
+        v.seedNoiseFloor(0.08); // estimate polluted by talking/game audio
+        assertTrue(v.threshold() <= 0.04 + 1e-9, "threshold is capped");
+        // a long stretch of medium sound must not teach the detector to ignore normal speech
+        for (int i = 0; i < 2000; i++) v.feed(0.015);
+        VadDetector.Event ev = VadDetector.Event.NONE;
+        for (int i = 0; i < 5 && ev == VadDetector.Event.NONE; i++) ev = v.feed(0.06);
+        assertEquals(VadDetector.Event.SPEECH_START, ev);
+    }
 }

@@ -36,11 +36,16 @@ public final class VadDetector {
 
     /** Starts from the measured room noise instead of assuming a silent room. */
     public void seedNoiseFloor(double rms) {
-        if (rms > 0 && Double.isFinite(rms)) noiseFloor = Math.min(rms, 0.1);
+        if (rms > 0 && Double.isFinite(rms)) noiseFloor = Math.min(rms, MAX_NOISE);
     }
 
+    /** Never demand more than this: normal speech into a laptop/headset mic is well above it. */
+    static final double MAX_THRESHOLD = 0.04;
+    /** Noise floor can't climb past this, otherwise quiet speech would slowly be learned as "noise". */
+    static final double MAX_NOISE = MAX_THRESHOLD / 3.0;
+
     public double threshold() {
-        return Math.max(baseThreshold, noiseFloor * 3.0);
+        return Math.min(Math.max(baseThreshold, noiseFloor * 3.0), Math.max(baseThreshold, MAX_THRESHOLD));
     }
 
     public boolean inSpeech() {
@@ -60,7 +65,8 @@ public final class VadDetector {
                 }
             } else {
                 above = 0;
-                noiseFloor = noiseFloor * 0.95 + rms * 0.05;
+                // Learn only from clearly quiet frames, slowly, and never past MAX_NOISE.
+                if (rms < th * 0.5) noiseFloor = Math.min(MAX_NOISE, noiseFloor * 0.98 + rms * 0.02);
             }
             return Event.NONE;
         }

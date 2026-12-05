@@ -95,7 +95,10 @@ public class KotobaCraftClient implements ClientModInitializer {
         pttWasDown = ptt;
 
         // Release the microphone when idle so the OS mic indicator turns off.
+        // Keep the mic open while playing in a world where KotobaCraft is on: closing and reopening the
+        // input line between challenges can leave it silent on some systems (macOS).
         boolean busy = ChallengeController.current() != null
+                || (worldKnown && com.kotobacraft.server.WorldToggle.enabled())
                 || mc.gui.screen() instanceof KotobaBookScreen || mc.gui.screen() instanceof KotobaSettingsScreen;
         idleTicks = busy ? 0 : idleTicks + 1;
         if (idleTicks == 100 && SpeechService.get().recorder().isOpen()) SpeechService.get().recorder().close();
