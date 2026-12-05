@@ -1,0 +1,214 @@
+package com.kotobacraft.audio;
+
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.DataLine;
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.TargetDataLine;
+import java.io.ByteArrayOutputStream;
+import java.util.function.Consumer;
+
+/**
+ * Microphone capture with standard Java Sound ({@code javax.sound.sampled}) – independent of GLFW/SDL, so it works the
+ * same on Minecraft 26.2 (LWJGL GLFW) and 26.3 (SDL). 16 kHz mono 16-bit PCM, 400 ms pre-roll ring buffer, RMS VAD
+ * or manual push-to-talk. Also exposes rolling level / F0 buffers for the live waveform & pitch overlay.
+ */
+public final class AudioRecorder implements AutoCloseable {
+    public static final int SAMPLE_RATE = 16_000;
+    public static final AudioFormat FORMAT = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
+    public static final int FRAME_MS = 20;
+    public static final int FRAME_BYTES = SAMPLE_RATE * 2 * FRAME_MS / 1000; // 640
+    public static final int PREROLL_MS = 400;
+    public static final int HISTORY = 160; // 3.2 s of 20 ms frames
+    private static final int MAX_CAPTURE_BYTES = SAMPLE_RATE * 2 * 10; // 10 s
+
+    public enum Mode { IDLE, VAD, MANUAL }
+
+    private final PcmRingBuffer preroll = PcmRingBuffer.forMillis(PREROLL_MS, SAMPLE_RATE);
+    private final float[] levels = new float[HISTORY];
+    private final float[] pitch = new float[HISTORY];
+    private int histPos;
+
+    private volatile TargetDataLine line;
+    private volatile Thread thread;
+    private volatile boolean running;
+    private volatile Mode mode = Mode.IDLE;
+    private volatile Consumer<byte[]> listener;
+    private volatile boolean capturing;
+    private volatile String lastError = "";
+    private VadDetector vad;
+    private final ByteArrayOutputStream capture = new ByteArrayOutputStream();
+    private short[] prevFrame = new short[0];
+
+    public boolean isOpen() { return running && line != null; }
+    public boolean isCapturing() { return capturing; }
+    public Mode mode() { return mode; }
+    public String lastError() { return lastError; }
+
+    /** Opens the default microphone. Returns false (and sets {@link #lastError()}) when unavailable. */
+    public synchronized boolean open() {
+        if (isOpen()) return true;
+        try {
+            DataLine.Info info = new DataLine.Info(TargetDataLine.class, FORMAT);
+            if (!AudioSystem.isLineSupported(info)) {
+                lastError = "no microphone supporting 16 kHz mono PCM";
+                return false;
+            }
+            TargetDataLine l = (TargetDataLine) AudioSystem.getLine(info);
+            l.open(FORMAT, FRAME_BYTES * 8);
+            l.start();
+            line = l;
+            running = true;
+            preroll.clear();
+            Thread t = new Thread(this::loop, "KotobaCraft-Mic");
+            t.setDaemon(true);
+            thread = t;
+            t.start();
+            lastError = "";
+            return true;
+        } catch (LineUnavailableException | SecurityException | IllegalArgumentException e) {
+            lastError = "microphone unavailable: " + e.getMessage();
+            return false;
+        }
+    }
+
+    /** Arms voice-activity detection: the next detected utterance (with pre-roll) is delivered to {@code onUtterance}. */
+    public synchronized void armVad(double threshold, Consumer<byte[]> onUtterance) {
+        vad = new VadDetector(threshold, FRAME_MS);
+        listener = onUtterance;
+        resetCapture();
+        mode = Mode.VAD;
+    }
+
+    /** Push-to-talk press: starts capturing immediately, including the 400 ms pre-roll. */
+    public synchronized void beginManual(Consumer<byte[]> onUtterance) {
+        listener = onUtterance;
+        resetCapture();
+        byte[] pre = preroll.snapshot();
+        capture.write(pre, 0, pre.length);
+        capturing = true;
+        mode = Mode.MANUAL;
+    }
+
+    /** Push-to-talk release: delivers the captured audio. */
+    public synchronized void endManual() {
+        if (mode != Mode.MANUAL) return;
+        deliver();
+        mode = Mode.IDLE;
+    }
+
+    public synchronized void disarm() {
+        mode = Mode.IDLE;
+        listener = null;
+        resetCapture();
+    }
+
+    private void resetCapture() {
+        capture.reset();
+        capturing = false;
+    }
+
+    private void deliver() {
+        byte[] data = capture.toByteArray();
+        Consumer<byte[]> l = listener;
+        resetCapture();
+        listener = null;
+        if (l != null && data.length > 0) l.accept(data);
+    }
+
+    private void loop() {
+        byte[] buf = new byte[FRAME_BYTES];
+        while (running) {
+            TargetDataLine l = line;
+            if (l == null) break;
+            int n = 0;
+            while (n < buf.length && running) {
+                int r = l.read(buf, n, buf.length - n);
+                if (r <= 0) break;
+                n += r;
+            }
+            if (n < buf.length) continue;
+            onFrame(buf);
+        }
+    }
+
+    private void onFrame(byte[] frame) {
+        short[] s = WavCodec.toShorts(frame, frame.length);
+        double rms = VadDetector.rms(s, 0, s.length);
+        // 40 ms analysis window = previous frame + current frame
+        short[] win = new short[prevFrame.length + s.length];
+        System.arraycopy(prevFrame, 0, win, 0, prevFrame.length);
+        System.arraycopy(s, 0, win, prevFrame.length, s.length);
+        float f0 = PitchTracker.estimateF0(win, 0, win.length, SAMPLE_RATE);
+        prevFrame = s;
+        synchronized (levels) {
+            levels[histPos] = (float) Math.min(1.0, rms * 4.0);
+            pitch[histPos] = f0;
+            histPos = (histPos + 1) % HISTORY;
+        }
+        synchronized (this) {
+            switch (mode) {
+                case VAD -> {
+                    VadDetector.Event ev = vad.feed(rms);
+                    if (ev == VadDetector.Event.SPEECH_START) {
+                        capture.reset();
+                        byte[] pre = preroll.snapshot();
+                        capture.write(pre, 0, pre.length);
+                        capturing = true;
+                    }
+                    if (capturing) capture.write(frame, 0, frame.length);
+                    if (ev == VadDetector.Event.SPEECH_END) {
+                        mode = Mode.IDLE;
+                        deliver();
+                    } else if (ev == VadDetector.Event.TOO_SHORT) {
+                        resetCapture();
+                    }
+                }
+                case MANUAL -> {
+                    capture.write(frame, 0, frame.length);
+                    if (capture.size() >= MAX_CAPTURE_BYTES) {
+                        mode = Mode.IDLE;
+                        deliver();
+                    }
+                }
+                default -> { }
+            }
+        }
+        preroll.write(frame, 0, frame.length);
+    }
+
+    /** Oldest-to-newest normalized levels (0..1) for the waveform view. */
+    public float[] levelHistory() {
+        return snapshot(levels);
+    }
+
+    /** Oldest-to-newest F0 in Hz (0 = unvoiced) for the live pitch curve. */
+    public float[] pitchHistory() {
+        return snapshot(pitch);
+    }
+
+    private float[] snapshot(float[] src) {
+        float[] out = new float[HISTORY];
+        synchronized (levels) {
+            for (int i = 0; i < HISTORY; i++) out[i] = src[(histPos + i) % HISTORY];
+        }
+        return out;
+    }
+
+    @Override
+    public synchronized void close() {
+        running = false;
+        mode = Mode.IDLE;
+        TargetDataLine l = line;
+        line = null;
+        if (l != null) {
+            try {
+                l.stop();
+                l.close();
+            } catch (Exception ignored) {
+            }
+        }
+        thread = null;
+        resetCapture();
+    }
+}

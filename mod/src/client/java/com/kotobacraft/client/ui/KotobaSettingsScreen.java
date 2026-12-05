@@ -1,0 +1,207 @@
+package com.kotobacraft.client.ui;
+
+import com.kotobacraft.KotobaCraft;
+import com.kotobacraft.client.KotobaCraftClient;
+import com.kotobacraft.client.voice.SpeechService;
+import com.kotobacraft.core.config.KotobaConfig;
+import com.kotobacraft.core.config.Options;
+import com.kotobacraft.core.config.Strictness;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/** 言霊設定 (K): strictness preset, scoring sliders, language / learning / mic modes, survival options. */
+public final class KotobaSettingsScreen extends Screen {
+    private final Screen parent;
+    private final KotobaConfig cfg;
+    private Slider phoneme, pitch, time;
+    private String testStatus = "";
+    private long micTestUntil;
+    private int px, py, pw, ph;
+
+    public KotobaSettingsScreen(Screen parent) {
+        super(Component.literal("言霊設定"));
+        this.parent = parent;
+        this.cfg = KotobaCraft.config().copy();
+    }
+
+    @Override
+    protected void init() {
+        pw = Math.min(width - 12, 340);
+        int rowH = height < 300 ? 21 : 24;
+        ph = Math.min(height - 12, 30 + rowH * 8 + 14);
+        px = (width - pw) / 2;
+        py = (height - ph) / 2;
+        int colW = (pw - 30) / 2;
+        int lx = px + 10, rx = px + 20 + colW;
+        int y0 = py + 24;
+        int bh = 18;
+
+        // ---- left column: scoring
+        addRenderableWidget(cycle(lx, y0, colW, bh, "엄격도", () -> cfg.strictness, v -> {
+            cfg.applyPreset(v);
+            phoneme.setReal(cfg.phonemeThreshold);
+            pitch.setReal(cfg.pitchWeight);
+            time.setReal(cfg.timeLimitSec);
+        }, Strictness.class, s -> s.wire, "lenient=입문 · balanced=표준 · strict=엄격 · master=마스터(단문장)"));
+        phoneme = addRenderableWidget(new Slider(lx, y0 + rowH, colW, bh, "발음 임계값", 0.50, 1.00, 0.01, cfg.phonemeThreshold,
+                v -> cfg.phonemeThreshold = v, v -> String.format("%.2f", v)));
+        pitch = addRenderableWidget(new Slider(lx, y0 + rowH * 2, colW, bh, "억양 가중치", 0.0, 1.0, 0.05, cfg.pitchWeight,
+                v -> cfg.pitchWeight = v, v -> String.format("%.2f", v)));
+        time = addRenderableWidget(new Slider(lx, y0 + rowH * 3, colW, bh, "제한 시간", 4, 30, 1, cfg.timeLimitSec,
+                v -> cfg.timeLimitSec = (int) Math.round(v), v -> (int) Math.round(v) + "초"));
+        addRenderableWidget(new Slider(lx, y0 + rowH * 4, colW, bh, "쿨타임 배율", 0.25, 4.0, 0.05, cfg.cooldownScale,
+                v -> cfg.cooldownScale = v, v -> String.format("×%.2f", v)));
+        addRenderableWidget(new Slider(lx, y0 + rowH * 5, colW, bh, "도전 횟수", 1, 3, 1, cfg.attemptsPerChallenge,
+                v -> cfg.attemptsPerChallenge = (int) Math.round(v), v -> (int) Math.round(v) + "회"));
+
+        // ---- right column: modes
+        addRenderableWidget(cycle(rx, y0, colW, bh, "언어", () -> cfg.languageMix, v -> cfg.languageMix = v,
+                Options.LanguageMix.class, v -> v.wire, "ja_only / ja_80_en_20 / en_only"));
+        addRenderableWidget(cycle(rx, y0 + rowH, colW, bh, "학습", () -> cfg.learningMode, v -> cfg.learningMode = v,
+                Options.LearningMode.class, v -> v.wire, "word=단어만 · auto_phrase=Lv.2부터 단문장 · phrase=단문장만"));
+        addRenderableWidget(cycle(rx, y0 + rowH * 2, colW, bh, "마이크", () -> cfg.micMode, v -> cfg.micMode = v,
+                Options.MicMode.class, v -> v.wire, "vad=자동 감지(추천) · ptt=키 누르고 말하기(조작 설정에서 키 지정) · sidecar_fallback=사이드카 자동 녹음"));
+        addRenderableWidget(cycle(rx, y0 + rowH * 3, colW, bh, "인챈트 보호", () -> cfg.enchantedProtectMode, v -> cfg.enchantedProtectMode = v,
+                Options.ProtectMode.class, v -> v.wire, "vanish=완전 소멸(하드코어) · seal=언령 봉인(말할 때까지 사용 불가)"));
+        addRenderableWidget(cycle(rx, y0 + rowH * 4, colW, bh, "HUD", () -> cfg.hudAnchor, v -> cfg.hudAnchor = v,
+                Options.HudAnchor.class, v -> v.wire, "챌린지 카드 위치"));
+        addRenderableWidget(cycle(rx, y0 + rowH * 5, colW, bh, "오프라인", () -> cfg.offlineBehavior, v -> cfg.offlineBehavior = v,
+                Options.OfflineBehavior.class, v -> v.wire, "음성 엔진이 꺼져 있을 때: mock=로컬 억양 채점 · skip=건너뛰기"));
+
+        // ---- toggles
+        int ty = y0 + rowH * 6;
+        int tw = (pw - 20 - 9) / 4;
+        addRenderableWidget(toggle(px + 10, ty, tw, bh, "자동TTS", () -> cfg.autoPlayTts, v -> cfg.autoPlayTts = v));
+        addRenderableWidget(toggle(px + 13 + tw, ty, tw, bh, "몹 외침", () -> cfg.mobShoutEnabled, v -> cfg.mobShoutEnabled = v));
+        addRenderableWidget(toggle(px + 16 + 2 * tw, ty, tw, bh, "보물", () -> cfg.luckyChallengeEnabled, v -> cfg.luckyChallengeEnabled = v));
+        addRenderableWidget(toggle(px + 19 + 3 * tw, ty, tw, bh, "흥정", () -> cfg.villagerHaggleEnabled, v -> cfg.villagerHaggleEnabled = v));
+
+        // ---- bottom buttons
+        int by = y0 + rowH * 7;
+        int b3 = (pw - 26) / 3;
+        addRenderableWidget(Button.builder(Component.literal("엔진 테스트"), b -> testSidecar()).bounds(px + 10, by, b3, bh).build());
+        addRenderableWidget(Button.builder(Component.literal("마이크 테스트"), b -> testMic()).bounds(px + 13 + b3, by, b3, bh).build());
+        addRenderableWidget(Button.builder(Component.literal("완료"), b -> onClose()).bounds(px + 16 + 2 * b3, by, b3, bh).build());
+    }
+
+    private void testSidecar() {
+        testStatus = "연결 중… " + cfg.sidecarUrl;
+        SpeechService svc = SpeechService.get();
+        svc.client().setBaseUrl(cfg.sidecarUrl);
+        svc.client().health().whenComplete((h, err) -> testStatus = err == null && h != null && h.ok
+                ? "OK v" + h.version + " · " + h.asrBackend + " / " + h.pitchBackend + (h.modelsReady ? "" : " (모델 준비 중)")
+                : "오프라인: " + svc.client().lastError());
+        svc.ensureSidecar();
+    }
+
+    private void testMic() {
+        SpeechService svc = SpeechService.get();
+        if (svc.recorder().open()) {
+            micTestUntil = System.currentTimeMillis() + 6000;
+            testStatus = "말해 보세요 — 파형/피치가 보이면 정상";
+        } else {
+            testStatus = "마이크 오류: " + svc.recorder().lastError() + " (시스템 설정 > 개인정보 > 마이크 권한)";
+        }
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        super.extractBackground(g, mouseX, mouseY, partial);
+        KotobaDraw.panel(g, px, py, pw, ph, KotobaDraw.CONTAINER);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
+        super.extractRenderState(g, mouseX, mouseY, partial);
+        Font f = font;
+        g.text(f, "言霊設定 · KotobaCraft", px + 10, py + 9, 0xFF404040, false);
+        String preset = String.format("p≥%.2f · w=%.2f · pitch≥%.2f", cfg.phonemeThreshold, cfg.pitchWeight, cfg.strictness.pitchPassMin);
+        g.text(f, preset, px + pw - 10 - f.width(preset), py + 9, 0xFF606060, false);
+        String status = testStatus.isEmpty() ? KotobaBookScreen.sidecarStatus() : testStatus;
+        g.text(f, f.plainSubstrByWidth(status, pw - 20), px + 10, py + ph - 12, 0xFF404040, false);
+        if (System.currentTimeMillis() < micTestUntil) {
+            SpeechService svc = SpeechService.get();
+            int ox = px + pw - 110, oy = py + ph - 32, ow = 100, oh = 16;
+            KotobaDraw.inset(g, ox, oy, ow, oh, 0xFF101418);
+            KotobaDraw.waveform(g, ox + 1, oy + 1, ow - 2, oh - 2, svc.recorder().levelHistory(), 0xFF4FD16A);
+            KotobaDraw.curve(g, ox + 1, oy + 1, ow - 2, oh - 2, KotobaDraw.hzToSemitones(svc.recorder().pitchHistory()), 8, KotobaDraw.CYAN);
+        }
+    }
+
+    @Override
+    public void onClose() {
+        KotobaCraft.setConfig(cfg);
+        SpeechService.get().applyConfig(cfg);
+        KotobaCraftClient.sendSettings();
+        minecraft.gui.setScreen(parent);
+    }
+
+    // ------------------------------------------------------------------ widgets
+
+    private <E extends Enum<E>> Button cycle(int x, int y, int w, int h, String label, Supplier<E> get, java.util.function.Consumer<E> set,
+                                             Class<E> type, Function<E, String> name, String help) {
+        Button b = Button.builder(Component.literal(label + ": " + name.apply(get.get())), btn -> {
+            E next = Options.next(get.get());
+            set.accept(next);
+            btn.setMessage(Component.literal(label + ": " + name.apply(get.get())));
+        }).bounds(x, y, w, h).build();
+        b.setTooltip(Tooltip.create(Component.literal(help)));
+        return b;
+    }
+
+    private Button toggle(int x, int y, int w, int h, String label, Supplier<Boolean> get, java.util.function.Consumer<Boolean> set) {
+        return Button.builder(Component.literal(label + (get.get() ? " ON" : " OFF")), btn -> {
+            set.accept(!get.get());
+            btn.setMessage(Component.literal(label + (get.get() ? " ON" : " OFF")));
+        }).bounds(x, y, w, h).build();
+    }
+
+    static final class Slider extends AbstractSliderButton {
+        private final String label;
+        private final double min, max, step;
+        private final DoubleConsumer setter;
+        private final DoubleFunction<String> fmt;
+
+        Slider(int x, int y, int w, int h, String label, double min, double max, double step, double current,
+               DoubleConsumer setter, DoubleFunction<String> fmt) {
+            super(x, y, w, h, Component.empty(), (current - min) / (max - min));
+            this.label = label;
+            this.min = min;
+            this.max = max;
+            this.step = step;
+            this.setter = setter;
+            this.fmt = fmt;
+            updateMessage();
+        }
+
+        double real() {
+            double v = min + value * (max - min);
+            return Math.max(min, Math.min(max, Math.round(v / step) * step));
+        }
+
+        void setReal(double v) {
+            value = Math.max(0, Math.min(1, (v - min) / (max - min)));
+            updateMessage();
+        }
+
+        @Override
+        protected void updateMessage() {
+            if (fmt != null) setMessage(Component.literal(label + ": " + fmt.apply(real())));
+        }
+
+        @Override
+        protected void applyValue() {
+            setter.accept(real());
+        }
+    }
+}

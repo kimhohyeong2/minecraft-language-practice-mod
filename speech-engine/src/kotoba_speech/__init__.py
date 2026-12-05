@@ -1,0 +1,1 @@
+"""KotobaCraft offline speech engine."""

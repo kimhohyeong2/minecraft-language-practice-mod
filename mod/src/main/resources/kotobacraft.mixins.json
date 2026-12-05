@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.kotobacraft.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["SealedPacketMixin", "SealedInventoryMixin", "FishingCatchMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

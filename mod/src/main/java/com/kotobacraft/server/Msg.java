@@ -1,0 +1,68 @@
+package com.kotobacraft.server;
+
+import com.kotobacraft.core.challenge.ChallengeKind;
+import com.kotobacraft.core.srs.ResultOutcome;
+import com.kotobacraft.core.srs.Tier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+/** Player-facing result strings (Japanese headline + Korean explanation). */
+final class Msg {
+    private Msg() {}
+
+    static String passed(Tier tier, ResultOutcome o, ChallengeKind kind) {
+        return passed(tier, o, kind, false);
+    }
+
+    static String passed(Tier tier, ResultOutcome o, ChallengeKind kind, boolean phrase) {
+        StringBuilder sb = new StringBuilder(tier == Tier.PERFECT ? "完璧！ Perfect" : "合格！ Good");
+        if (phrase) sb.append(" · 문장 보너스 (XP×2, 숙련 +2)");
+        sb.append(" +").append(o.kotobaXpGained()).append(" 言霊XP");
+        if (o.combo() > 1) sb.append(" · ").append(o.combo()).append("コンボ");
+        if (o.feverTriggered() > 0) sb.append(" · 言霊フィーバー Lv.").append(o.feverTriggered()).append("! (언령의 방패 획득)");
+        switch (kind) {
+            case SHOUT -> sb.append(" · 언령 충격파!");
+            case LUCKY -> sb.append(" · 보물 획득!");
+            case HAGGLE -> sb.append(" · 마을의 영웅 (할인)!");
+            case SEALED -> sb.append(" · 봉인 해제!");
+            default -> { }
+        }
+        return sb.toString();
+    }
+
+    static String phraseMiss(Tier tier) {
+        return (tier == Tier.TIMEOUT ? "시간 초과" : "아쉬워요") + " — 문장 도전이라 아이템은 지켰어요 (숙련 -1)";
+    }
+
+    static String lost(Tier tier, String itemName, int removed, int sealed) {
+        String head = tier == Tier.TIMEOUT ? "時間切れ… " : "言葉の忘却… ";
+        if (sealed > 0 && removed == 0) return head + itemName + " 봉인됨 — 손에 들고 말해서 해제하세요";
+        if (removed > 0) return head + itemName + " ×" + removed + " 소멸" + (sealed > 0 ? " (인챈트 장비는 봉인)" : "");
+        return head + "아이템이 이미 사라졌어요";
+    }
+
+    static String failedEvent(Tier tier, ChallengeKind kind) {
+        String head = tier == Tier.TIMEOUT ? "時間切れ… " : "残念… ";
+        return switch (kind) {
+            case SHOUT -> head + "몬스터가 흥분했다!";
+            case LUCKY -> head + "보물의 봉인이 닫혔어요";
+            case HAGGLE -> head + "흥정 실패";
+            case SEALED -> head + "봉인이 유지됩니다";
+            default -> head;
+        };
+    }
+
+    static String shield() {
+        return "言葉の盾！ 방패가 실수를 막았어요 (아이템·콤보 유지)";
+    }
+
+    static String skipped() {
+        return "건너뜀 — 음성 엔진 오프라인 (아이템 유지)";
+    }
+
+    static Component sealedBlocked(ItemStack stack) {
+        return Component.literal("言霊の封印: ").withStyle(ChatFormatting.LIGHT_PURPLE)
+                .append(Component.literal(stack.getHoverName().getString() + " — 이름을 말해야 사용할 수 있어요").withStyle(ChatFormatting.GRAY));
+    }
+}

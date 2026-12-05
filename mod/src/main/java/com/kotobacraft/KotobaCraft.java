@@ -1,0 +1,64 @@
+package com.kotobacraft;
+
+import com.kotobacraft.core.config.KotobaConfig;
+import com.kotobacraft.core.lexicon.Lexicon;
+import com.kotobacraft.core.lexicon.LexiconLoader;
+import com.kotobacraft.network.KotobaPayloads;
+import com.kotobacraft.server.KotobaServer;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Common (client + dedicated server) entrypoint. */
+public class KotobaCraft implements ModInitializer {
+    public static final String MOD_ID = "kotobacraft";
+    public static final Logger LOGGER = LoggerFactory.getLogger("KotobaCraft");
+
+    private static volatile KotobaConfig config = new KotobaConfig();
+    private static volatile Lexicon lexicon = Lexicon.EMPTY;
+
+    @Override
+    public void onInitialize() {
+        config = KotobaConfig.load(configPath());
+        reloadLexicon();
+        KotobaPayloads.register();
+        KotobaServer.init();
+        LOGGER.info("KotobaCraft initialized ({} lexicon entries from {})", lexicon.size(), lexicon.source());
+    }
+
+    public static Path configPath() {
+        return FabricLoader.getInstance().getConfigDir().resolve("kotobacraft.json");
+    }
+
+    public static KotobaConfig config() {
+        return config;
+    }
+
+    public static void setConfig(KotobaConfig c) {
+        config = c.sanitize();
+        config.save(configPath());
+    }
+
+    public static Lexicon lexicon() {
+        return lexicon;
+    }
+
+    /** Embedded seed + {@code config/kotobacraft/lexicon_ja_en.json} + configured external project lexicon. */
+    public static Lexicon reloadLexicon() {
+        List<Path> ext = new ArrayList<>();
+        ext.add(FabricLoader.getInstance().getConfigDir().resolve("kotobacraft").resolve("lexicon_ja_en.json"));
+        String prop = System.getProperty("kotobacraft.lexicon");
+        if (config.externalLexiconPath != null && !config.externalLexiconPath.isBlank()) ext.add(Path.of(config.externalLexiconPath));
+        if (prop != null && !prop.isBlank()) ext.add(Path.of(prop));
+        LexiconLoader.LoadReport report = LexiconLoader.load(ext);
+        report.warnings().forEach(w -> LOGGER.warn("Lexicon: {}", w));
+        lexicon = report.lexicon();
+        LOGGER.info("Lexicon loaded: {} embedded + {} external entries -> {} total", report.embedded(), report.external(), lexicon.size());
+        return lexicon;
+    }
+}

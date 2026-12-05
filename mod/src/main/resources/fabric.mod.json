@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "kotobacraft",
+  "version": "${version}",
+  "name": "KotobaCraft",
+  "description": "Speak Japanese (and English) with correct pronunciation & pitch accent to keep your items.",
+  "authors": ["KotobaCraft"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.kotobacraft.KotobaCraft"],
+    "client": ["com.kotobacraft.client.KotobaCraftClient"]
+  },
+  "mixins": ["kotobacraft.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_range}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

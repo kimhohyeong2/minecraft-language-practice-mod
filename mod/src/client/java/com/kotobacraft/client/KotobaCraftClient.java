@@ -1,0 +1,89 @@
+package com.kotobacraft.client;
+
+import com.kotobacraft.KotobaCraft;
+import com.kotobacraft.client.ui.ChallengeHud;
+import com.kotobacraft.client.ui.KotobaBookScreen;
+import com.kotobacraft.client.ui.KotobaSettingsScreen;
+import com.kotobacraft.client.voice.SpeechService;
+import com.kotobacraft.core.srs.MasteryRecord;
+import com.kotobacraft.core.srs.PlayerKotobaState;
+import com.kotobacraft.network.KotobaPayloads;
+import com.kotobacraft.server.ItemUtil;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+/** Client entrypoint: keys, HUD, screens, networking, tooltips, sidecar lifecycle. */
+public class KotobaCraftClient implements ClientModInitializer {
+    private static boolean pttWasDown;
+    private static int idleTicks;
+
+    @Override
+    public void onInitializeClient() {
+        KotobaKeys.register();
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(KotobaCraft.MOD_ID, "challenge"), new ChallengeHud());
+
+        ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.ChallengeStart.TYPE, (p, ctx) -> ChallengeController.onStart(p));
+        ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.ChallengeEnd.TYPE, (p, ctx) -> ChallengeController.onEnd(p));
+        ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.StateSync.TYPE, (p, ctx) -> {
+            try {
+                ClientState.set(PlayerKotobaState.fromJson(p.json()));
+            } catch (Exception e) {
+                KotobaCraft.LOGGER.warn("Bad state sync: {}", e.toString());
+            }
+        });
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            sendSettings();
+            SpeechService.get().ensureSidecar();
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            ChallengeController.reset();
+            ClientState.set(null);
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(KotobaCraftClient::tick);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> SpeechService.get().shutdown());
+        ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
+            if (ItemUtil.isSealed(stack)) {
+                lines.add(Component.literal("言霊の封印 · 봉인됨 — 봉인 슬롯을 클릭하거나 손에 들고 이름을 말하세요").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            String id = ItemUtil.id(stack);
+            var entry = KotobaCraft.lexicon().get(id);
+            if (entry != null && entry.hasJa()) {
+                MasteryRecord r = ClientState.get().peek(id);
+                int lvl = r == null ? 0 : r.level;
+                String stars = "★".repeat(lvl) + "☆".repeat(5 - lvl);
+                lines.add(Component.literal("言霊 " + stars + " " + entry.jaHeadline() + "（" + entry.ja.kana + "）").withStyle(ChatFormatting.GOLD));
+            }
+        });
+    }
+
+    public static void sendSettings() {
+        if (ClientPlayNetworking.canSend(KotobaPayloads.ClientSettings.TYPE)) {
+            ClientPlayNetworking.send(new KotobaPayloads.ClientSettings(KotobaCraft.config().toJson()));
+        }
+    }
+
+    private static void tick(Minecraft mc) {
+        SpeechService.get().tick();
+        while (KotobaKeys.BOOK.consumeClick()) mc.gui.setScreen(new KotobaBookScreen());
+        while (KotobaKeys.SETTINGS.consumeClick()) mc.gui.setScreen(new KotobaSettingsScreen(null));
+        while (KotobaKeys.HEAR.consumeClick()) ChallengeController.hearNative();
+        boolean ptt = KotobaKeys.TALK.isDown();
+        ChallengeController.tick(ptt, pttWasDown);
+        pttWasDown = ptt;
+
+        // Release the microphone when idle so the OS mic indicator turns off.
+        boolean busy = ChallengeController.current() != null
+                || mc.gui.screen() instanceof KotobaBookScreen || mc.gui.screen() instanceof KotobaSettingsScreen;
+        idleTicks = busy ? 0 : idleTicks + 1;
+        if (idleTicks == 100 && SpeechService.get().recorder().isOpen()) SpeechService.get().recorder().close();
+    }
+}

@@ -1,0 +1,91 @@
+package com.kotobacraft.audio;
+
+/**
+ * Simple RMS voice-activity detector with an adaptive noise floor.
+ * Feed one frame RMS (0..1) at a time; it reports speech start/end transitions.
+ */
+public final class VadDetector {
+    public enum Event { NONE, SPEECH_START, SPEECH_END, TOO_SHORT }
+
+    private final double baseThreshold;
+    private final int startFrames;
+    private final int hangoverFrames;
+    private final int maxFrames;
+    private final int minSpeechFrames;
+
+    private double noiseFloor = 0.005;
+    private boolean inSpeech;
+    private int above;
+    private int silent;
+    private int speechFrames;
+
+    /**
+     * @param frameMs duration of each fed frame
+     */
+    public VadDetector(double threshold, int frameMs) {
+        this(threshold, Math.max(1, 60 / frameMs), Math.max(1, 650 / frameMs), Math.max(1, 7000 / frameMs), Math.max(1, 200 / frameMs));
+    }
+
+    public VadDetector(double threshold, int startFrames, int hangoverFrames, int maxFrames, int minSpeechFrames) {
+        this.baseThreshold = threshold;
+        this.startFrames = startFrames;
+        this.hangoverFrames = hangoverFrames;
+        this.maxFrames = maxFrames;
+        this.minSpeechFrames = minSpeechFrames;
+    }
+
+    public double threshold() {
+        return Math.max(baseThreshold, noiseFloor * 3.0);
+    }
+
+    public boolean inSpeech() {
+        return inSpeech;
+    }
+
+    public Event feed(double rms) {
+        double th = threshold();
+        if (!inSpeech) {
+            if (rms >= th) {
+                if (++above >= startFrames) {
+                    inSpeech = true;
+                    silent = 0;
+                    speechFrames = above;
+                    above = 0;
+                    return Event.SPEECH_START;
+                }
+            } else {
+                above = 0;
+                noiseFloor = noiseFloor * 0.95 + rms * 0.05;
+            }
+            return Event.NONE;
+        }
+        speechFrames++;
+        if (rms < th * 0.6) silent++;
+        else silent = 0;
+        if (silent >= hangoverFrames || speechFrames >= maxFrames) {
+            inSpeech = false;
+            int voiced = speechFrames - silent;
+            silent = 0;
+            speechFrames = 0;
+            return voiced >= minSpeechFrames ? Event.SPEECH_END : Event.TOO_SHORT;
+        }
+        return Event.NONE;
+    }
+
+    public void reset() {
+        inSpeech = false;
+        above = 0;
+        silent = 0;
+        speechFrames = 0;
+    }
+
+    public static double rms(short[] s, int off, int len) {
+        if (len <= 0) return 0;
+        double acc = 0;
+        for (int i = off; i < off + len; i++) {
+            double v = s[i] / 32768.0;
+            acc += v * v;
+        }
+        return Math.sqrt(acc / len);
+    }
+}
