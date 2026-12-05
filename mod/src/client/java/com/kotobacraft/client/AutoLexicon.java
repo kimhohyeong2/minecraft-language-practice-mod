@@ -67,6 +67,7 @@ public final class AutoLexicon {
         }
         Path cacheFile = FabricLoader.getInstance().getConfigDir().resolve("kotobacraft").resolve("auto_readings.json");
         Map<String, JsonObject> cache = readCache(cacheFile);
+        if (applyOverrides(cache, missing, ja)) writeCache(cacheFile, cache);
         List<String> need = new ArrayList<>();
         for (Item item : missing.values()) {
             String name = ja.get(item.getDescriptionId());
@@ -96,6 +97,55 @@ public final class AutoLexicon {
             mc.execute(() -> KotobaCraft.addGenerated(generated));
             done = true;
         });
+    }
+
+    /**
+     * Bundled hand-checked readings ({@code reading_overrides.json}: Japanese name -> hiragana) for names the
+     * dictionary misreads. Replaces cached entries whose kana differs; returns true if the cache changed.
+     */
+    private static boolean applyOverrides(Map<String, JsonObject> cache, Map<String, Item> missing, Map<String, String> ja) {
+        Map<String, String> ov = new LinkedHashMap<>();
+        try (var in = AutoLexicon.class.getResourceAsStream("/assets/kotobacraft/reading_overrides.json")) {
+            if (in == null) return false;
+            JsonObject o = JsonParser.parseReader(new java.io.InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            o.entrySet().forEach(en -> ov.put(en.getKey(), en.getValue().getAsString()));
+        } catch (Exception e) {
+            KotobaCraft.LOGGER.warn("[KotobaCraft] could not read reading overrides: {}", e.toString());
+            return false;
+        }
+        boolean changed = false;
+        for (Item item : missing.values()) {
+            String name = ja.get(item.getDescriptionId());
+            String kana = name == null ? null : ov.get(name);
+            if (kana == null || kana.isBlank()) continue;
+            JsonObject old = cache.get(name);
+            if (old != null && old.has("kana") && kana.equals(old.get("kana").getAsString())) continue;
+            JsonObject r = new JsonObject();
+            r.addProperty("text", name);
+            r.addProperty("kana", kana);
+            JsonArray morae = new JsonArray();
+            morae(kana).forEach(morae::add);
+            r.add("morae", morae);
+            r.addProperty("accent_nucleus", -1);
+            r.add("contour", new JsonArray());
+            cache.put(name, r);
+            changed = true;
+        }
+        return changed;
+    }
+
+    /** Splits kana into morae; small ゃゅょぁぃぅぇぉゎ attach to the previous character. */
+    static List<String> morae(String kana) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < kana.length(); i++) {
+            char c = kana.charAt(i);
+            if ("ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ".indexOf(c) >= 0 && !out.isEmpty()) {
+                out.set(out.size() - 1, out.get(out.size() - 1) + c);
+            } else {
+                out.add(String.valueOf(c));
+            }
+        }
+        return out;
     }
 
     static LexiconEntry build(String id, Item item, String jaName, String koName, String enName, JsonObject r) {

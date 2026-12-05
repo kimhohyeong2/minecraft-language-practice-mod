@@ -52,6 +52,7 @@ public final class KotobaBookScreen extends net.minecraft.client.gui.screens.Scr
     private Button langBtn;
 
     private int bx, by, bw, bh, lw;
+    private int learnedN, masteredN, dueN, totalN, statTick;
 
     public KotobaBookScreen() {
         super(Component.literal("言霊図鑑"));
@@ -97,7 +98,26 @@ public final class KotobaBookScreen extends net.minecraft.client.gui.screens.Scr
         SpeechService.get().client().health();
     }
 
+    private void computeProgress() {
+        PlayerKotobaState st = ClientState.get();
+        long now = System.currentTimeMillis();
+        int learned = 0, mastered = 0, due = 0;
+        List<LexiconEntry> all = KotobaCraft.lexicon().search("");
+        for (LexiconEntry e : all) {
+            MasteryRecord r = st.peek(e.id);
+            if (r == null || r.level < 1) continue;
+            learned++;
+            if (r.level >= 5) mastered++;
+            if (r.isDue(now)) due++;
+        }
+        learnedN = learned;
+        masteredN = mastered;
+        dueN = due;
+        totalN = all.size();
+    }
+
     private void refresh() {
+        computeProgress();
         PlayerKotobaState st = ClientState.get();
         long now = System.currentTimeMillis();
         rows = new ArrayList<>();
@@ -114,7 +134,7 @@ public final class KotobaBookScreen extends net.minecraft.client.gui.screens.Scr
         scroll = Math.max(0, Math.min(scroll, Math.max(0, rows.size() - visibleRows())));
     }
 
-    private int listTop() { return by + 56; }
+    private int listTop() { return by + 68; }
     private int visibleRows() { return Math.max(1, (by + bh - 8 - listTop()) / ROW_H); }
 
     private ChallengePrompt prompt() {
@@ -158,6 +178,7 @@ public final class KotobaBookScreen extends net.minecraft.client.gui.screens.Scr
 
     @Override
     public void tick() {
+        if (++statTick % 20 == 0) computeProgress();
         if (practiceBtn != null) {
             String label = "● 연습";
             if (practice != null) {
@@ -219,8 +240,28 @@ public final class KotobaBookScreen extends net.minecraft.client.gui.screens.Scr
         g.text(f, stats, bx + lw - 8 - f.width(stats), by + 7, 0xFF6B5330, false);
         String count = rows.size() + "/" + KotobaCraft.lexicon().size();
         g.text(f, count, bx + 64, by + 40, 0xFF6B5330, false);
+        renderProgress(g, f);
         renderList(g, f, mouseX, mouseY);
         renderDetail(g, f, ink);
+    }
+
+    /** 学習進捗: 배운 단어 · 마스터(Lv5) · 복습 대기 + mastered/total bar, between the filter row and the list. */
+    private void renderProgress(GuiGraphicsExtractor g, Font f) {
+        int x = bx + 7, w = lw - 14, y = by + 54;
+        String full = "배운 단어 " + learnedN + "개 · 마스터(Lv5) " + masteredN + "개 · 복습 대기 " + dueN + "개";
+        String mid = "배운 " + learnedN + " · 마스터 " + masteredN + " · 복습 " + dueN;
+        String text = f.width(full) <= w ? full : f.width(mid) <= w ? mid : f.plainSubstrByWidth(mid, w);
+        g.text(f, text, x, y, 0xFF3B2A14, false);
+        if (dueN > 0 && f.width(text) + 6 <= w) g.text(f, "!", x + w - f.width("!"), y, KotobaDraw.RED, false);
+        int barY = y + 9;
+        g.fill(x, barY, x + w, barY + 3, 0xFF3B2A14);
+        int inner = w - 2;
+        if (totalN > 0) {
+            int lw2 = (int) ((long) inner * learnedN / totalN);
+            int mw = (int) ((long) inner * masteredN / totalN);
+            g.fill(x + 1, barY + 1, x + 1 + lw2, barY + 2, 0xFF8A7650);
+            g.fill(x + 1, barY + 1, x + 1 + mw, barY + 2, KotobaDraw.GOLD);
+        }
     }
 
     private void renderList(GuiGraphicsExtractor g, Font f, int mx, int my) {

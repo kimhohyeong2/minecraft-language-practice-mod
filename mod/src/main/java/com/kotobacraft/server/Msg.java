@@ -53,6 +53,38 @@ final class Msg {
         };
     }
 
+    /** "정답: 林檎 (りんご) — 사과" line shown after a failed/timed-out challenge; null if nothing to show. */
+    static Component answer(com.kotobacraft.core.lexicon.LexiconEntry e, boolean phrase) {
+        if (e == null) return null;
+        StringBuilder sb = new StringBuilder();
+        String ko = e.ko;
+        if (e.hasJa()) {
+            var js = e.ja.sentence;
+            if (phrase && js != null && js.kana != null && !js.kana.isBlank()) {
+                String head = js.kanji != null && !js.kanji.isBlank() ? js.kanji : js.kana;
+                sb.append(head);
+                if (!head.equals(js.kana)) sb.append(" (").append(js.kana).append(")");
+                if (js.ko != null && !js.ko.isBlank()) ko = js.ko;
+            } else {
+                String head = e.jaHeadline();
+                sb.append(head);
+                if (head != null && !head.equals(e.ja.kana)) sb.append(" (").append(e.ja.kana).append(")");
+            }
+        } else if (e.hasEn()) {
+            if (phrase && e.en.sentence != null && e.en.sentence.text != null && !e.en.sentence.text.isBlank()) {
+                sb.append(e.en.sentence.text);
+                if (e.en.sentence.ko != null && !e.en.sentence.ko.isBlank()) ko = e.en.sentence.ko;
+            } else {
+                sb.append(e.en.word);
+            }
+        } else {
+            return null;
+        }
+        if (ko != null && !ko.isBlank()) sb.append(" — ").append(ko);
+        return Component.literal("정답: ").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(sb.toString()).withStyle(ChatFormatting.WHITE));
+    }
+
     static String shield() {
         return "言葉の盾！ 방패가 실수를 막았어요 (아이템·콤보 유지)";
     }

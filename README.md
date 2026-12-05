@@ -77,3 +77,8 @@ Windows와 macOS를 지원합니다.
 - 단어 데이터: `data/lexicon_ja_en.json`
 - 설계 문서: [DESIGN.md](DESIGN.md), [CONTRACTS.md](CONTRACTS.md)
 - 배포 zip 만들기: `scripts/package-release.sh`
+
+## 0.1.7 추가
+- 틀리거나 시간이 끝나면 채팅에 **정답**(단어 · 읽기 · 뜻)이 나옵니다.
+- 단어장(`J`)에 **배운 단어 / 마스터 / 복습 대기** 수와 진행 막대.
+- 자동 읽기 오류 50개 교정(避雷針→ひらいしん, TNT 등).

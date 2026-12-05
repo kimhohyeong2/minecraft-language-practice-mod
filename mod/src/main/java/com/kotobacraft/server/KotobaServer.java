@@ -506,6 +506,10 @@ public final class KotobaServer {
             }
             if (o.applyDebuff()) GameEffects.apply(p, RewardPlanner.failDebuff(s.state.consecutiveFails));
         }
+        if (tier == Tier.FAIL || tier == Tier.TIMEOUT) {
+            Component answer = Msg.answer(entry, phrase);
+            if (answer != null) p.sendSystemMessage(answer);
+        }
         s.lastCounts = ItemUtil.countAll(p.getInventory());
         ServerPlayNetworking.send(p, new ChallengeEnd(c.id, tier.name(), o.combo(), o.kotobaXpGained(), o.feverLevel(),
                 s.state.shieldCharges, itemLost, o.shieldUsed(), message));
