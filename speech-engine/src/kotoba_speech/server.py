@@ -93,6 +93,25 @@ def evaluate(request: Evaluation):
     return result
 
 
+class Readings(BaseModel):
+    texts: list[str] = Field(max_length=2000)
+
+
+@app.post("/readings")
+def readings(request: Readings):
+    from . import normalizer, pitch
+    result = []
+    for text in request.texts:
+        try:
+            item = normalizer.reading(text[:100])
+        except Exception:
+            item = {"text": text, "kana": "", "morae": [], "accent_nucleus": -1}
+        nucleus = item["accent_nucleus"]
+        item["contour"] = pitch.contour(len(item["morae"]), nucleus) if nucleus >= 0 and item["morae"] else []
+        result.append(item)
+    return {"readings": result}
+
+
 @app.post("/tts")
 def tts(request: Synthesis):
     try:

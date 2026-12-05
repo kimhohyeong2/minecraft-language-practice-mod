@@ -95,6 +95,24 @@ public final class SpeechClient {
                 .whenComplete((e, err) -> { if (err != null) markFailure(err); });
     }
 
+    /** POST /readings: kana, morae and accent for Japanese names (auto-generated lessons). */
+    public CompletableFuture<com.google.gson.JsonArray> readings(java.util.List<String> texts) {
+        JsonObject body = new JsonObject();
+        com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+        texts.forEach(arr::add);
+        body.add("texts", arr);
+        HttpRequest req = HttpRequest.newBuilder(base.resolve("/readings"))
+                .timeout(Duration.ofSeconds(60))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(Json.COMPACT.toJson(body), StandardCharsets.UTF_8))
+                .build();
+        return http.sendAsync(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                .thenApply(r -> {
+                    if (r.statusCode() / 100 != 2) throw new SpeechException("HTTP " + r.statusCode() + " from /readings", r.statusCode());
+                    return com.google.gson.JsonParser.parseString(r.body()).getAsJsonObject().getAsJsonArray("readings");
+                });
+    }
+
     /** Returns WAV bytes. */
     public CompletableFuture<byte[]> tts(String language, String text, int rate) {
         JsonObject body = new JsonObject();

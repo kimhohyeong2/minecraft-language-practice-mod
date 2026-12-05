@@ -79,3 +79,22 @@ def phonemes(kana):
         else:
             result.extend(phones)
     return result
+
+
+def reading(text):
+    """Kana, morae and (for a single word) the UniDic accent of a Japanese name, for auto-generated lessons.
+
+    accent_nucleus is -1 when it can't be trusted (compounds such as オークの原木); the scorer then
+    grades pronunciation only.
+    """
+    kana = normalize(text)
+    nodes = [node for node in tagger()(unicodedata.normalize("NFKC", text)) if node.surface.strip()]
+    nucleus = -1
+    if len(nodes) == 1:
+        accent = str(getattr(nodes[0].feature, "aType", "") or "").split(",")[0]
+        if accent.isdigit():
+            nucleus = int(accent)
+    mora_list = morae(kana)
+    if nucleus > len(mora_list):
+        nucleus = -1
+    return {"text": text, "kana": kana, "morae": mora_list, "accent_nucleus": nucleus}

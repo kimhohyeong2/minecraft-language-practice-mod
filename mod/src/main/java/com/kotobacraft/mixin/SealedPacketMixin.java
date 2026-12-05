@@ -26,18 +26,20 @@ abstract class SealedPacketMixin {
     private void kotoba$lockSlot(ServerboundContainerClickPacket packet, CallbackInfo ci) {
         var menu = player.containerMenu;
         if (player.isCreative() || packet.containerId() != menu.containerId) return;
+        java.util.List<ItemStack> touched = new java.util.ArrayList<>();
         int slot = packet.slotNum();
-        ItemStack locked = slot >= 0 && slot < menu.slots.size() ? menu.getSlot(slot).getItem() : ItemStack.EMPTY;
-        if (!ItemUtil.isLocked(locked) && packet.containerInput() == ContainerInput.SWAP) {
+        if (slot >= 0 && slot < menu.slots.size()) touched.add(menu.getSlot(slot).getItem());
+        if (packet.containerInput() == ContainerInput.SWAP) {
             int button = packet.buttonNum();
-            if (Inventory.isHotbarSlot(button) || button == Inventory.SLOT_OFFHAND)
-                locked = player.getInventory().getItem(button);
+            if (Inventory.isHotbarSlot(button) || button == Inventory.SLOT_OFFHAND) touched.add(player.getInventory().getItem(button));
         }
-        if (!ItemUtil.isLocked(locked)) locked = menu.getCarried();
-        if (ItemUtil.isLocked(locked)) {
-            KotobaServer.requestUnseal(player, locked);
-            menu.sendAllDataToRemote();
-            ci.cancel();
+        touched.add(menu.getCarried());
+        for (ItemStack st : touched) {
+            if (KotobaServer.blockMove(player, st, false)) {
+                menu.sendAllDataToRemote();
+                ci.cancel();
+                return;
+            }
         }
     }
 
@@ -46,16 +48,14 @@ abstract class SealedPacketMixin {
             cancellable = true)
     private void kotoba$lockHand(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
         if (player.isCreative()) return;
-        ItemStack held = player.getMainHandItem();
-        switch (packet.getAction()) {
-            case SWAP_ITEM_WITH_OFFHAND -> {
-                if (!ItemUtil.isLocked(held)) held = player.getOffhandItem();
-            }
-            case DROP_ITEM, DROP_ALL_ITEMS, STAB -> { }
-            default -> { return; }
-        }
-        if (ItemUtil.isLocked(held)) {
-            KotobaServer.requestUnseal(player, held);
+        boolean blocked = switch (packet.getAction()) {
+            case SWAP_ITEM_WITH_OFFHAND -> KotobaServer.blockMove(player, player.getMainHandItem(), false)
+                    || KotobaServer.blockMove(player, player.getOffhandItem(), false);
+            case DROP_ITEM, DROP_ALL_ITEMS -> KotobaServer.blockMove(player, player.getMainHandItem(), false);
+            case STAB -> KotobaServer.blockMove(player, player.getMainHandItem(), true);
+            default -> false;
+        };
+        if (blocked) {
             player.inventoryMenu.sendAllDataToRemote();
             ci.cancel();
         }

@@ -44,6 +44,13 @@ public class KotobaCraft implements ModInitializer {
         config.save(configPath());
     }
 
+    /** Adds auto-generated lessons (from the game's own ja_jp names) for items the curated lexicon lacks. */
+    public static synchronized void addGenerated(java.util.Map<String, com.kotobacraft.core.lexicon.LexiconEntry> generated) {
+        if (generated.isEmpty()) return;
+        lexicon = lexicon.withFallback(generated);
+        LOGGER.info("Lexicon: +{} auto-generated item lessons -> {} total", generated.size(), lexicon.size());
+    }
+
     public static Lexicon lexicon() {
         return lexicon;
     }

@@ -24,6 +24,7 @@ import net.minecraft.resources.Identifier;
 /** Client entrypoint: keys, HUD, screens, networking, tooltips, sidecar lifecycle. */
 public class KotobaCraftClient implements ClientModInitializer {
     private static boolean pttWasDown;
+    private static int autoLexiconTicks;
     /** The connected server runs KotobaCraft and told us its per-world on/off state. */
     public static volatile boolean worldKnown;
     public static volatile boolean worldCanToggle;
@@ -90,6 +91,7 @@ public class KotobaCraftClient implements ClientModInitializer {
         while (KotobaKeys.BOOK.consumeClick()) mc.gui.setScreen(new KotobaBookScreen());
         while (KotobaKeys.SETTINGS.consumeClick()) mc.gui.setScreen(new KotobaSettingsScreen(null));
         while (KotobaKeys.HEAR.consumeClick()) ChallengeController.hearNative();
+        if (worldKnown && !AutoLexicon.done() && ++autoLexiconTicks % 200 == 1 && SpeechService.get().client().isOnline()) AutoLexicon.ensure();
         boolean ptt = KotobaKeys.TALK.isDown();
         ChallengeController.tick(ptt, pttWasDown);
         pttWasDown = ptt;

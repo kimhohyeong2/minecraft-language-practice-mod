@@ -9,7 +9,7 @@ public final class SrsMath {
     /** Index = level. Lv.0 has no protection. */
     private static final int[] INTERVAL_MINUTES = {0, 3, 7, 15, 30, 60};
     /** Short anti-spam delay after a failed challenge before the same word can re-trigger. */
-    public static final long FAIL_RETRY_DELAY_MS = 10_000L;
+    public static final long FAIL_RETRY_DELAY_MS = 0L;
     /** Delay after a skipped challenge (sidecar offline) so pickups don't spam. */
     public static final long SKIP_RETRY_DELAY_MS = 60_000L;
 

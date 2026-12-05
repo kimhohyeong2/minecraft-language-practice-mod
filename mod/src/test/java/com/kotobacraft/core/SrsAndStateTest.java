@@ -45,7 +45,7 @@ class SrsAndStateTest {
         assertEquals(0, SrsMath.nextLevel(0, Tier.TIMEOUT));
         assertEquals(3, SrsMath.nextLevel(3, Tier.SKIPPED));
         assertEquals(T0 + 15 * MIN, SrsMath.nextDueAt(3, Tier.GOOD, T0, 1.0));
-        assertEquals(T0 + SrsMath.FAIL_RETRY_DELAY_MS, SrsMath.nextDueAt(2, Tier.FAIL, T0, 1.0));
+        assertEquals(T0, SrsMath.nextDueAt(2, Tier.FAIL, T0, 1.0), "a failed word is asked again as soon as you get it back");
         assertEquals(T0 + SrsMath.SKIP_RETRY_DELAY_MS, SrsMath.nextDueAt(2, Tier.SKIPPED, T0, 1.0));
     }
 

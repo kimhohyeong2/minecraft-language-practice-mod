@@ -296,7 +296,7 @@ public final class KotobaServer {
             for (Map.Entry<String, Integer> e : counts.entrySet()) {
                 int prev = s.lastCounts.getOrDefault(e.getKey(), 0);
                 int delta = e.getValue() - prev;
-                if (delta > 0 && lex.contains(e.getKey()) && s.state.shouldTrigger(e.getKey(), now)) {
+                if (delta > 0 && teachable(e.getKey()) && s.state.shouldTrigger(e.getKey(), now)) {
                     offer(s, ChallengeKind.PICKUP, e.getKey(), e.getKey(), delta, -1, false);
                 }
             }
@@ -317,8 +317,7 @@ public final class KotobaServer {
     }
 
     private static void checkHeld(PlayerSession s, ItemStack held, String id, int slot, long now) {
-        Lexicon lex = KotobaCraft.lexicon();
-        if (!lex.contains(id)) return;
+        if (!teachable(id)) return;
         if (ItemUtil.isSealed(held)) {
             offer(s, ChallengeKind.SEALED, id, id, held.getCount(), slot, false);
         } else if (s.state.shouldTrigger(id, now)) {
@@ -344,6 +343,31 @@ public final class KotobaServer {
             return InteractionResult.FAIL;
         }
         return InteractionResult.PASS;
+    }
+
+    /**
+     * Inventory/drop guard used by the packet mixin: sealed items ask to be unsealed, and the item of the running
+     * challenge can't be dropped, moved or stashed until it's answered (no escaping the vanish by throwing it).
+     */
+    public static boolean blockMove(ServerPlayer p, ItemStack stack, boolean sealOnly) {
+        if (stack == null || stack.isEmpty() || p.isCreative()) return false;
+        if (ItemUtil.isLocked(stack)) {
+            requestUnseal(p, stack);
+            return true;
+        }
+        if (sealOnly || !WorldToggle.enabled()) return false;
+        PlayerSession s = SESSIONS.get(p.getUUID());
+        Challenge a = s == null ? null : s.queue.active();
+        if (a != null && a.kind.itemBound && a.itemId != null && a.itemId.equals(ItemUtil.id(stack))) {
+            p.sendSystemMessage(Msg.challengeLocked(stack), true);
+            return true;
+        }
+        return false;
+    }
+
+    /** Any item can be asked: curated lessons or ones the client generates from the game's Japanese names. */
+    private static boolean teachable(String id) {
+        return id != null && !id.isEmpty() && !id.equals("minecraft:air");
     }
 
     public static void requestUnseal(ServerPlayer player, ItemStack stack) {

@@ -20,6 +20,13 @@ public final class Lexicon {
         this.source = source;
     }
 
+    /** This lexicon plus {@code extra} entries for ids it doesn't cover (hand-made entries always win). */
+    public Lexicon withFallback(Map<String, LexiconEntry> extra) {
+        Map<String, LexiconEntry> merged = new LinkedHashMap<>(entries);
+        extra.forEach(merged::putIfAbsent);
+        return new Lexicon(merged, source + " + auto(" + extra.size() + ")");
+    }
+
     public LexiconEntry get(String id) {
         return id == null ? null : entries.get(id);
     }

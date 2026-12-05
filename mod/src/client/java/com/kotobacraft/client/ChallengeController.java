@@ -42,6 +42,17 @@ public final class ChallengeController {
         public boolean submitted;
         public KotobaPayloads.ChallengeEnd end;
         public long endShownAtMs;
+        /** The player asked for a hint (hear the native reading): show the hidden reading again. */
+        public boolean revealed;
+
+        /** Lv.2+: the hiragana reading is hidden; Lv.4+: the word itself is hidden (recall from the icon + meaning). */
+        public boolean hideReading() {
+            return level >= 2 && !revealed && end == null;
+        }
+
+        public boolean hideWord() {
+            return level >= 4 && !revealed && end == null;
+        }
 
         Active(long id, ChallengeKind kind, ChallengePrompt prompt, LexiconEntry entry, ItemStack icon, int count, int level, long startMs, long deadlineMs, int attempts) {
             this.id = id;
@@ -185,7 +196,10 @@ public final class ChallengeController {
 
     public static void hearNative() {
         Active a = current;
-        if (a != null) SpeechService.get().speak(a.prompt.language(), a.prompt.ttsText());
+        if (a != null) {
+            a.revealed = true;
+            SpeechService.get().speak(a.prompt.language(), a.prompt.ttsText());
+        }
     }
 
     public static void reset() {

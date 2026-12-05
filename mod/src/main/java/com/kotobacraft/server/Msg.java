@@ -61,6 +61,11 @@ final class Msg {
         return "건너뜀 — 음성 엔진 오프라인 (아이템 유지)";
     }
 
+    static Component challengeLocked(ItemStack stack) {
+        return Component.literal("言霊: ").withStyle(ChatFormatting.GOLD)
+                .append(Component.literal(stack.getHoverName().getString() + " — 챌린지 중에는 버리거나 옮길 수 없어요").withStyle(ChatFormatting.GRAY));
+    }
+
     static Component sealedBlocked(ItemStack stack) {
         return Component.literal("言霊の封印: ").withStyle(ChatFormatting.LIGHT_PURPLE)
                 .append(Component.literal(stack.getHoverName().getString() + " — 이름을 말해야 사용할 수 있어요").withStyle(ChatFormatting.GRAY));

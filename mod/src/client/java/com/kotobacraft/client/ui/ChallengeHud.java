@@ -89,10 +89,13 @@ public final class ChallengeHud implements HudElement {
 
         // --- prompt: headline + furigana + Korean
         int cx = x + w / 2;
-        float hs = p.headline().length() <= 6 ? 1.7f : (p.headline().length() <= 10 ? 1.25f : 1.0f);
+        String headline = a.hideWord() ? "？？？" : p.headline();
+        String furigana = a.hideReading() ? null : p.furigana();
+        float hs = headline.length() <= 6 ? 1.7f : (headline.length() <= 10 ? 1.25f : 1.0f);
         int hy = y + 27;
-        int used = KotobaDraw.ruby(g, font, p.headline(), p.furigana(), cx, hy, hs, text, dark ? 0xFFDDDDDD : 0xFF5A4020, dark);
-        String meaning = p.meaningKo() + (p.isJapanese() ? "" : "  (EN)");
+        int used = KotobaDraw.ruby(g, font, headline, furigana, cx, hy, hs, text, dark ? 0xFFDDDDDD : 0xFF5A4020, dark);
+        String meaning = p.meaningKo() + (p.isJapanese() ? "" : "  (EN)")
+                + (a.hideReading() ? "   [" + KotobaKeys.label(KotobaKeys.HEAR) + "] 힌트" : "");
         g.text(font, meaning, cx - font.width(meaning) / 2, hy + used + 2, sub, false);
 
         // --- pitch accent diagram
@@ -101,7 +104,8 @@ public final class ChallengeHud implements HudElement {
             int n = Math.min(p.morae().size(), p.contour().size());
             int cell = Math.max(10, Math.min(16, (w - 20) / Math.max(1, n)));
             List<String> measured = measuredLabels(a.lastEval);
-            KotobaDraw.pitchDiagram(g, font, cx - n * cell / 2, dy - 4, p.morae(), p.contour(), measured, cell,
+            List<String> labels = a.hideReading() ? java.util.Collections.nCopies(p.morae().size(), "・") : p.morae();
+            KotobaDraw.pitchDiagram(g, font, cx - n * cell / 2, dy - 4, labels, p.contour(), measured, cell,
                     dark ? 0xFFDDDDDD : 0xFF5A4020, text);
         }
 
