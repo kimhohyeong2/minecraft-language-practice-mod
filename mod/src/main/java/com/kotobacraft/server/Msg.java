@@ -55,6 +55,14 @@ final class Msg {
 
     /** "정답: 林檎 (りんご) — 사과" line shown after a failed/timed-out challenge; null if nothing to show. */
     static Component answer(com.kotobacraft.core.lexicon.LexiconEntry e, boolean phrase) {
+        String text = answerText(e, phrase);
+        if (text == null) return null;
+        return Component.literal("정답: ").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(text).withStyle(ChatFormatting.WHITE));
+    }
+
+    /** Pure-string body of {@link #answer} (without the "정답: " prefix); null if nothing to show. */
+    static String answerText(com.kotobacraft.core.lexicon.LexiconEntry e, boolean phrase) {
         if (e == null) return null;
         StringBuilder sb = new StringBuilder();
         String ko = e.ko;
@@ -81,8 +89,7 @@ final class Msg {
             return null;
         }
         if (ko != null && !ko.isBlank()) sb.append(" — ").append(ko);
-        return Component.literal("정답: ").withStyle(ChatFormatting.YELLOW)
-                .append(Component.literal(sb.toString()).withStyle(ChatFormatting.WHITE));
+        return sb.toString();
     }
 
     static String shield() {

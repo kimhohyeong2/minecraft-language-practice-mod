@@ -123,6 +123,7 @@ public final class KotobaServer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(Commands.literal("kotoba")
                 .then(Commands.literal("on").executes(c -> toggleCommand(c.getSource(), true)))
                 .then(Commands.literal("off").executes(c -> toggleCommand(c.getSource(), false)))
+                .then(StatsCommand.node(uuid -> { PlayerSession s = SESSIONS.get(uuid); return s == null ? null : s.state; }))
                 .executes(c -> {
                     c.getSource().sendSuccess(() -> Component.literal("[言霊] 이 월드에서 KotobaCraft: "
                             + (WorldToggle.enabled() ? "켜짐" : "꺼짐") + "  (/kotoba on · /kotoba off)"), false);
