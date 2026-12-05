@@ -19,6 +19,11 @@ public final class ItemUtil {
         return stack == null || stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
+    /** Sealed and the mod is on in this world (sealed items behave normally where KotobaCraft is switched off). */
+    public static boolean isLocked(ItemStack stack) {
+        return WorldToggle.enabled() && isSealed(stack);
+    }
+
     public static boolean isSealed(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         CustomData d = stack.get(DataComponents.CUSTOM_DATA);

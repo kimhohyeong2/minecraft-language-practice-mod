@@ -91,7 +91,31 @@ public final class KotobaPayloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** S2C: whether KotobaCraft is on in this world, and whether this player may switch it. */
+    public record WorldStatus(boolean enabled, boolean canToggle) implements CustomPacketPayload {
+        public static final Type<WorldStatus> TYPE = typeOf("world_status");
+        public static final StreamCodec<ByteBuf, WorldStatus> CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, WorldStatus::enabled,
+                ByteBufCodecs.BOOL, WorldStatus::canToggle,
+                WorldStatus::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** C2S: switch KotobaCraft on/off for this world (singleplayer owner or operator only). */
+    public record SetWorldEnabled(boolean enabled) implements CustomPacketPayload {
+        public static final Type<SetWorldEnabled> TYPE = typeOf("set_world_enabled");
+        public static final StreamCodec<ByteBuf, SetWorldEnabled> CODEC =
+                ByteBufCodecs.BOOL.map(SetWorldEnabled::new, SetWorldEnabled::enabled);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register() {
+        PayloadTypeRegistry.clientboundPlay().register(WorldStatus.TYPE, WorldStatus.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SetWorldEnabled.TYPE, SetWorldEnabled.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ChallengeStart.TYPE, ChallengeStart.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ChallengeEnd.TYPE, ChallengeEnd.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(StateSync.TYPE, StateSync.CODEC);

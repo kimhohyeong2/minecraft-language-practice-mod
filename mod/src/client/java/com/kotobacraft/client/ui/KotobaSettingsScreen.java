@@ -38,7 +38,7 @@ public final class KotobaSettingsScreen extends Screen {
     protected void init() {
         pw = Math.min(width - 12, 340);
         int rowH = height < 300 ? 21 : 24;
-        ph = Math.min(height - 12, 30 + rowH * 8 + 14);
+        ph = Math.min(height - 12, 30 + rowH * 9 + 14);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         int colW = (pw - 30) / 2;
@@ -86,12 +86,36 @@ public final class KotobaSettingsScreen extends Screen {
         addRenderableWidget(toggle(px + 16 + 2 * tw, ty, tw, bh, "보물", () -> cfg.luckyChallengeEnabled, v -> cfg.luckyChallengeEnabled = v));
         addRenderableWidget(toggle(px + 19 + 3 * tw, ty, tw, bh, "흥정", () -> cfg.villagerHaggleEnabled, v -> cfg.villagerHaggleEnabled = v));
 
+        // ---- this world on/off (stored per world on the server side)
+        worldButton = addRenderableWidget(Button.builder(Component.literal(worldLabel()), b -> {
+            if (com.kotobacraft.client.KotobaCraftClient.worldKnown && com.kotobacraft.client.KotobaCraftClient.worldCanToggle)
+                com.kotobacraft.client.KotobaCraftClient.requestWorldEnabled(!com.kotobacraft.server.WorldToggle.enabled());
+        }).bounds(px + 10, y0 + rowH * 7, pw - 20, bh).build());
+
         // ---- bottom buttons
-        int by = y0 + rowH * 7;
+        int by = y0 + rowH * 8;
         int b3 = (pw - 26) / 3;
         addRenderableWidget(Button.builder(Component.literal("엔진 테스트"), b -> testSidecar()).bounds(px + 10, by, b3, bh).build());
         addRenderableWidget(Button.builder(Component.literal("마이크 테스트"), b -> testMic()).bounds(px + 13 + b3, by, b3, bh).build());
         addRenderableWidget(Button.builder(Component.literal("완료"), b -> onClose()).bounds(px + 16 + 2 * b3, by, b3, bh).build());
+    }
+
+    private Button worldButton;
+
+    private static String worldLabel() {
+        if (!com.kotobacraft.client.KotobaCraftClient.worldKnown) return "이 월드: 월드에 들어가면 켜고 끌 수 있어요";
+        boolean on = com.kotobacraft.server.WorldToggle.enabled();
+        if (!com.kotobacraft.client.KotobaCraftClient.worldCanToggle) return "이 월드: " + (on ? "켜짐" : "꺼짐") + " (주인/OP만 변경)";
+        return on ? "이 월드: 켜짐 — 눌러서 끄기" : "이 월드: 꺼짐 — 눌러서 켜기";
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (worldButton != null) {
+            worldButton.setMessage(Component.literal(worldLabel()));
+            worldButton.active = com.kotobacraft.client.KotobaCraftClient.worldKnown && com.kotobacraft.client.KotobaCraftClient.worldCanToggle;
+        }
     }
 
     private void testSidecar() {

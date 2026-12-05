@@ -24,6 +24,13 @@ import net.minecraft.resources.Identifier;
 /** Client entrypoint: keys, HUD, screens, networking, tooltips, sidecar lifecycle. */
 public class KotobaCraftClient implements ClientModInitializer {
     private static boolean pttWasDown;
+    /** The connected server runs KotobaCraft and told us its per-world on/off state. */
+    public static volatile boolean worldKnown;
+    public static volatile boolean worldCanToggle;
+
+    public static void requestWorldEnabled(boolean on) {
+        if (ClientPlayNetworking.canSend(KotobaPayloads.SetWorldEnabled.TYPE)) ClientPlayNetworking.send(new KotobaPayloads.SetWorldEnabled(on));
+    }
     private static int idleTicks;
 
     @Override
@@ -40,11 +47,18 @@ public class KotobaCraftClient implements ClientModInitializer {
                 KotobaCraft.LOGGER.warn("Bad state sync: {}", e.toString());
             }
         });
+        ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.WorldStatus.TYPE, (p, ctx) -> {
+            worldKnown = true;
+            worldCanToggle = p.canToggle();
+            com.kotobacraft.server.WorldToggle.setMirror(p.enabled());
+        });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             sendSettings();
             SpeechService.get().ensureSidecar();
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            worldKnown = false;
+            worldCanToggle = false;
             ChallengeController.reset();
             ClientState.set(null);
         });

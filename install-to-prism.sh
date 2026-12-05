@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copies the KotobaCraft jars into the matching PrismLauncher instances:
-#   mod/versions/26.2/build/libs/kotobacraft-0.1.0+mc26.2.jar -> instances/26.2/minecraft/mods/
-#   mod/versions/26.3/build/libs/kotobacraft-0.1.0+mc26.3.jar -> instances/26.3/minecraft/mods/
+#   mod/versions/26.2/build/libs/kotobacraft-$version+mc26.2.jar -> instances/26.2/minecraft/mods/
+#   mod/versions/26.3/build/libs/kotobacraft-$version+mc26.3.jar -> instances/26.3/minecraft/mods/
 # Both instances are validated (Minecraft version + Fabric Loader) before either is touched.
 # Usage: ./install-to-prism.sh [--dry-run]     (PRISM_INSTANCES=... overrides the instances folder)
 set -eu
@@ -12,10 +12,11 @@ case "${1:-}" in
     "") ;;
     *) echo "usage: $0 [--dry-run]" >&2; exit 2 ;;
 esac
+modver=$(sed -n "s/^mod_version=//p" mod/gradle.properties)
 instances="${PRISM_INSTANCES:-$HOME/Library/Application Support/PrismLauncher/instances}"
 # Check both destinations before changing either instance.
 for version in 26.2 26.3; do
-    jar="kotobacraft-0.1.0+mc$version.jar"
+    jar="kotobacraft-$modver+mc$version.jar"
     test -r "mod/versions/$version/build/libs/$jar" || { echo "Missing build: $jar (run ./gradlew :$version:build in mod/)" >&2; exit 1; }
     instance="$instances/$version"
     test -r "$instance/mmc-pack.json" || { echo "Missing Prism instance: $instance" >&2; exit 1; }
@@ -35,7 +36,7 @@ if components.get("net.minecraft") != sys.argv[2] or "net.fabricmc.fabric-loader
     test "$found_api" = 1 || echo "Warning: no fabric-api-*.jar in $instance/minecraft/mods (KotobaCraft requires Fabric API)" >&2
 done
 for version in 26.2 26.3; do
-    jar="kotobacraft-0.1.0+mc$version.jar"
+    jar="kotobacraft-$modver+mc$version.jar"
     mods="$instances/$version/minecraft/mods"
     if test "$dry_run" = 1; then
         echo "Would install mod/versions/$version/build/libs/$jar -> $mods/$jar"

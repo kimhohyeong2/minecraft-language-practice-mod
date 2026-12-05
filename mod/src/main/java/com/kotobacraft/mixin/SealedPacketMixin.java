@@ -28,13 +28,13 @@ abstract class SealedPacketMixin {
         if (player.isCreative() || packet.containerId() != menu.containerId) return;
         int slot = packet.slotNum();
         ItemStack locked = slot >= 0 && slot < menu.slots.size() ? menu.getSlot(slot).getItem() : ItemStack.EMPTY;
-        if (!ItemUtil.isSealed(locked) && packet.containerInput() == ContainerInput.SWAP) {
+        if (!ItemUtil.isLocked(locked) && packet.containerInput() == ContainerInput.SWAP) {
             int button = packet.buttonNum();
             if (Inventory.isHotbarSlot(button) || button == Inventory.SLOT_OFFHAND)
                 locked = player.getInventory().getItem(button);
         }
-        if (!ItemUtil.isSealed(locked)) locked = menu.getCarried();
-        if (ItemUtil.isSealed(locked)) {
+        if (!ItemUtil.isLocked(locked)) locked = menu.getCarried();
+        if (ItemUtil.isLocked(locked)) {
             KotobaServer.requestUnseal(player, locked);
             menu.sendAllDataToRemote();
             ci.cancel();
@@ -49,12 +49,12 @@ abstract class SealedPacketMixin {
         ItemStack held = player.getMainHandItem();
         switch (packet.getAction()) {
             case SWAP_ITEM_WITH_OFFHAND -> {
-                if (!ItemUtil.isSealed(held)) held = player.getOffhandItem();
+                if (!ItemUtil.isLocked(held)) held = player.getOffhandItem();
             }
             case DROP_ITEM, DROP_ALL_ITEMS, STAB -> { }
             default -> { return; }
         }
-        if (ItemUtil.isSealed(held)) {
+        if (ItemUtil.isLocked(held)) {
             KotobaServer.requestUnseal(player, held);
             player.inventoryMenu.sendAllDataToRemote();
             ci.cancel();

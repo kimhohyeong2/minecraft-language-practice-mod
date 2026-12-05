@@ -17,7 +17,12 @@ import com.kotobacraft.network.KotobaPayloads.ChallengeEnd;
 import com.kotobacraft.network.KotobaPayloads.ChallengeResult;
 import com.kotobacraft.network.KotobaPayloads.ChallengeStart;
 import com.kotobacraft.network.KotobaPayloads.ClientSettings;
+import com.kotobacraft.network.KotobaPayloads.SetWorldEnabled;
 import com.kotobacraft.network.KotobaPayloads.StateSync;
+import com.kotobacraft.network.KotobaPayloads.WorldStatus;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -98,11 +103,31 @@ public final class KotobaServer {
     private KotobaServer() {}
 
     public static void init() {
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> store = new StateStore(server.getWorldPath(LevelResource.ROOT)));
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            store = new StateStore(server.getWorldPath(LevelResource.ROOT));
+            WorldToggle.load(server.getWorldPath(LevelResource.ROOT));
+        });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             SESSIONS.values().forEach(KotobaServer::save);
             SESSIONS.clear();
+            WorldToggle.unload();
         });
+        ServerPlayNetworking.registerGlobalReceiver(SetWorldEnabled.TYPE, (payload, ctx) -> {
+            ServerPlayer p = ctx.player();
+            if (!canToggle(p)) {
+                p.sendSystemMessage(Component.literal("[言霊] 월드 주인이나 OP만 켜고 끌 수 있어요."));
+                return;
+            }
+            setEnabled(p.level().getServer(), payload.enabled(), p.getName().getString());
+        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> dispatcher.register(Commands.literal("kotoba")
+                .then(Commands.literal("on").executes(c -> toggleCommand(c.getSource(), true)))
+                .then(Commands.literal("off").executes(c -> toggleCommand(c.getSource(), false)))
+                .executes(c -> {
+                    c.getSource().sendSuccess(() -> Component.literal("[言霊] 이 월드에서 KotobaCraft: "
+                            + (WorldToggle.enabled() ? "켜짐" : "꺼짐") + "  (/kotoba on · /kotoba off)"), false);
+                    return 1;
+                })));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onJoin(handler.getPlayer()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> onLeave(handler.getPlayer()));
         ServerTickEvents.END_SERVER_TICK.register(KotobaServer::tick);
@@ -122,7 +147,7 @@ public final class KotobaServer {
             var equipment = player.getItemInHand(hand).get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
             if (equipment != null && equipment.swappable()) {
                 ItemStack worn = player.getItemBySlot(equipment.slot());
-                if (ItemUtil.isSealed(worn)) {
+                if (ItemUtil.isLocked(worn)) {
                     if (player instanceof ServerPlayer sp) requestUnseal(sp, worn);
                     return InteractionResult.FAIL;
                 }
@@ -156,6 +181,51 @@ public final class KotobaServer {
 
     // ------------------------------------------------------------------ lifecycle
 
+    /** Singleplayer/LAN host, operators, and the server console may switch the mod. */
+    private static boolean canToggle(ServerPlayer p) {
+        MinecraftServer server = p.level().getServer();
+        return server.isSingleplayerOwner(p.nameAndId()) || server.getPlayerList().isOp(p.nameAndId());
+    }
+
+    private static int toggleCommand(net.minecraft.commands.CommandSourceStack src, boolean on) {
+        ServerPlayer p = src.getPlayer();
+        if (p != null && !canToggle(p)) {
+            src.sendFailure(Component.literal("[言霊] 월드 주인이나 OP만 켜고 끌 수 있어요."));
+            return 0;
+        }
+        setEnabled(src.getServer(), on, p == null ? "서버" : p.getName().getString());
+        return 1;
+    }
+
+    private static void setEnabled(MinecraftServer server, boolean on, String by) {
+        if (WorldToggle.enabled() == on) {
+            sendStatusAll(server);
+            return;
+        }
+        WorldToggle.set(on);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            PlayerSession s = SESSIONS.get(p.getUUID());
+            if (s == null) continue;
+            if (!on) {
+                Challenge active = s.queue.active();
+                if (active != null) resolve(p, s, active, Tier.SKIPPED, false);
+                s.queue.clear();
+            }
+            s.lastCounts = ItemUtil.countAll(p.getInventory());
+            s.lastHeldId = ItemUtil.id(p.getMainHandItem());
+            p.sendSystemMessage(Component.literal("[言霊] " + by + " 님이 이 월드에서 KotobaCraft를 " + (on ? "켰어요." : "껐어요.")));
+        }
+        sendStatusAll(server);
+    }
+
+    private static void sendStatusAll(MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) sendStatus(p);
+    }
+
+    private static void sendStatus(ServerPlayer p) {
+        if (ServerPlayNetworking.canSend(p, WorldStatus.TYPE)) ServerPlayNetworking.send(p, new WorldStatus(WorldToggle.enabled(), canToggle(p)));
+    }
+
     private static void onJoin(ServerPlayer p) {
         if (store == null) store = new StateStore(p.level().getServer().getWorldPath(LevelResource.ROOT));
         PlayerSession s = new PlayerSession(p.getUUID(), store.load(p.getUUID()), KotobaCraft.config().copy());
@@ -163,6 +233,10 @@ public final class KotobaServer {
         s.lastHeldId = ItemUtil.id(p.getMainHandItem());
         SESSIONS.put(p.getUUID(), s);
         sync(p, s);
+        sendStatus(p);
+        if (!WorldToggle.enabled() && canToggle(p) && ServerPlayNetworking.canSend(p, ChallengeStart.TYPE)) {
+            p.sendSystemMessage(Component.literal("[言霊] 이 월드에선 KotobaCraft가 꺼져 있어요. 켜려면 U 설정 → \"이 월드에서 켜기\" 또는 /kotoba on"));
+        }
     }
 
     private static void onLeave(ServerPlayer p) {
@@ -179,7 +253,7 @@ public final class KotobaServer {
     }
 
     private static boolean participates(ServerPlayer p) {
-        return !p.isSpectator() && !p.isCreative() && ServerPlayNetworking.canSend(p, ChallengeStart.TYPE);
+        return WorldToggle.enabled() && !p.isSpectator() && !p.isCreative() && ServerPlayNetworking.canSend(p, ChallengeStart.TYPE);
     }
 
     // ------------------------------------------------------------------ tick
@@ -257,7 +331,7 @@ public final class KotobaServer {
     private static InteractionResult onUse(Player player, Level level, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.isEmpty()) return InteractionResult.PASS;
-        boolean sealed = ItemUtil.isSealed(stack);
+        boolean sealed = ItemUtil.isLocked(stack);
         if (!level.isClientSide() && player instanceof ServerPlayer sp && participates(sp)) {
             PlayerSession s = SESSIONS.get(sp.getUUID());
             if (s != null) {

@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class SealedInventoryMixin {
     @Inject(method = "isUsableForCrafting", at = @At("HEAD"), cancellable = true)
     private static void kotoba$skipSealedIngredient(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (ItemUtil.isSealed(stack)) cir.setReturnValue(false);
+        if (ItemUtil.isLocked(stack)) cir.setReturnValue(false);
     }
 
     @Inject(method = "pickSlot", at = @At("HEAD"), cancellable = true)
     private void kotoba$lockPickBlock(int slot, CallbackInfo ci) {
         Inventory inventory = (Inventory)(Object)this;
-        if (!inventory.player.isCreative() && (ItemUtil.isSealed(inventory.getItem(slot))
-                || ItemUtil.isSealed(inventory.getItem(inventory.getSuitableHotbarSlot())))) ci.cancel();
+        if (!inventory.player.isCreative() && (ItemUtil.isLocked(inventory.getItem(slot))
+                || ItemUtil.isLocked(inventory.getItem(inventory.getSuitableHotbarSlot())))) ci.cancel();
     }
 }
