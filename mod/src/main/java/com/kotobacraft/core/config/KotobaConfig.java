@@ -29,10 +29,10 @@ public final class KotobaConfig {
     }
 
     // --- scoring (sent to /evaluate) ---
-    public Strictness strictness = Strictness.BALANCED;
-    public double phonemeThreshold = Strictness.BALANCED.phonemeThreshold;
-    public double pitchWeight = Strictness.BALANCED.pitchWeight;
-    public int timeLimitSec = Strictness.BALANCED.defaultTimeLimitSec;
+    public Strictness strictness = Strictness.LENIENT;
+    public double phonemeThreshold = Strictness.LENIENT.phonemeThreshold;
+    public double pitchWeight = Strictness.LENIENT.pitchWeight;
+    public int timeLimitSec = Strictness.LENIENT.defaultTimeLimitSec;
     public int attemptsPerChallenge = 2;
 
     // --- learning ---
@@ -83,7 +83,7 @@ public final class KotobaConfig {
     }
 
     public KotobaConfig sanitize() {
-        if (strictness == null) strictness = Strictness.BALANCED;
+        if (strictness == null) strictness = Strictness.LENIENT;
         if (languageMix == null) languageMix = LanguageMix.JA_ONLY;
         if (learningMode == null) learningMode = LearningMode.AUTO_PHRASE;
         if (micMode == null) micMode = MicMode.VAD;

@@ -39,6 +39,16 @@ public final class AudioRecorder implements AutoCloseable {
     private VadDetector vad;
     private final ByteArrayOutputStream capture = new ByteArrayOutputStream();
     private short[] prevFrame = new short[0];
+    /** Frames before this time are ignored (our own cue sounds / TTS coming out of the speakers). */
+    private volatile long ignoreUntilMs;
+    /** Running estimate of the room noise RMS, updated on every quiet frame even while idle. */
+    private volatile double ambientRms = 0.005;
+
+    /** Don't treat anything heard for the next {@code ms} as speech (and keep it out of the pre-roll). */
+    public void suppressFor(long ms) {
+        long until = System.currentTimeMillis() + Math.max(0, ms);
+        if (until > ignoreUntilMs) ignoreUntilMs = until;
+    }
 
     public boolean isOpen() { return running && line != null; }
     public boolean isCapturing() { return capturing; }
@@ -75,6 +85,7 @@ public final class AudioRecorder implements AutoCloseable {
     /** Arms voice-activity detection: the next detected utterance (with pre-roll) is delivered to {@code onUtterance}. */
     public synchronized void armVad(double threshold, Consumer<byte[]> onUtterance) {
         vad = new VadDetector(threshold, FRAME_MS);
+        vad.seedNoiseFloor(ambientRms);
         listener = onUtterance;
         resetCapture();
         mode = Mode.VAD;
@@ -141,12 +152,18 @@ public final class AudioRecorder implements AutoCloseable {
         System.arraycopy(s, 0, win, prevFrame.length, s.length);
         float f0 = PitchTracker.estimateF0(win, 0, win.length, SAMPLE_RATE);
         prevFrame = s;
+        boolean ignored = System.currentTimeMillis() < ignoreUntilMs;
+        if (!ignored && !capturing) ambientRms = ambientRms * 0.97 + Math.min(rms, 0.2) * 0.03;
         synchronized (levels) {
             levels[histPos] = (float) Math.min(1.0, rms * 4.0);
             pitch[histPos] = f0;
             histPos = (histPos + 1) % HISTORY;
         }
         synchronized (this) {
+            if (ignored && mode == Mode.VAD && !capturing) {
+                preroll.clear();
+                return;
+            }
             switch (mode) {
                 case VAD -> {
                     VadDetector.Event ev = vad.feed(rms);

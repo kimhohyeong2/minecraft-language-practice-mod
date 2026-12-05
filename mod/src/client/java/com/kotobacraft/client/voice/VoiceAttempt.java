@@ -39,6 +39,9 @@ public final class VoiceAttempt {
     public String status() { return status; }
     public ChallengePrompt prompt() { return prompt; }
 
+    /** The challenge bell / retry tone must not be heard as the answer. */
+    static final long CUE_MS = 700;
+
     private static KotobaConfig cfg() { return KotobaCraft.config(); }
     private static SpeechService svc() { return SpeechService.get(); }
 
@@ -63,6 +66,7 @@ public final class VoiceAttempt {
         phase = Phase.LISTENING;
         if (mode == MicMode.VAD) {
             rec.armVad(cfg().vadThreshold, this::onCaptured);
+            rec.suppressFor(CUE_MS);
             status = "듣는 중… 말해 보세요 (자동 감지)";
         } else {
             status = "[" + com.kotobacraft.client.KotobaKeys.label(com.kotobacraft.client.KotobaKeys.TALK) + "] 를 누른 채로 말하세요";

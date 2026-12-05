@@ -35,13 +35,13 @@ public class ConfigAndLexiconTest {
     void configDefaultsAndWireNames() {
         KotobaConfig c = new KotobaConfig();
         JsonObject o = JsonParser.parseString(c.toJson()).getAsJsonObject();
-        assertEquals("balanced", o.get("strictness").getAsString());
+        assertEquals("lenient", o.get("strictness").getAsString());
         assertEquals("ja_only", o.get("languageMix").getAsString());
         assertEquals("auto_phrase", o.get("learningMode").getAsString());
         assertEquals("vad", o.get("micMode").getAsString());
         assertEquals("vanish", o.get("enchantedProtectMode").getAsString());
-        assertEquals(0.78, o.get("phonemeThreshold").getAsDouble(), 1e-9);
-        assertEquals(0.35, o.get("pitchWeight").getAsDouble(), 1e-9);
+        assertEquals(0.65, o.get("phonemeThreshold").getAsDouble(), 1e-9);
+        assertEquals(0.0, o.get("pitchWeight").getAsDouble(), 1e-9);
         assertEquals("http://127.0.0.1:28765", o.get("sidecarUrl").getAsString());
     }
 

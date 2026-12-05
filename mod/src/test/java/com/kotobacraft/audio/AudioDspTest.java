@@ -114,4 +114,14 @@ class AudioDspTest {
         assertEquals(3, r.moraResults.size());
         assertEquals(24, r.f0CurveNormalized.size());
     }
+
+    @Test
+    void vadSeededWithRoomNoiseIgnoresBackgroundButHearsSpeech() {
+        VadDetector noisy = new VadDetector(0.012, 20);
+        noisy.seedNoiseFloor(0.02); // game audio / fan already in the room
+        for (int i = 0; i < 50; i++) assertEquals(VadDetector.Event.NONE, noisy.feed(0.03), "background must not count as speech");
+        VadDetector.Event ev = VadDetector.Event.NONE;
+        for (int i = 0; i < 5 && ev == VadDetector.Event.NONE; i++) ev = noisy.feed(0.2);
+        assertEquals(VadDetector.Event.SPEECH_START, ev, "real speech still starts a capture");
+    }
 }

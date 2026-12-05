@@ -3,6 +3,7 @@ package com.kotobacraft.speech;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.kotobacraft.core.config.KotobaConfig;
+import com.kotobacraft.core.config.Strictness;
 import com.kotobacraft.core.lexicon.ChallengePrompt;
 import com.kotobacraft.core.lexicon.LexiconLoader;
 import com.kotobacraft.core.lexicon.PromptBuilder;
@@ -122,8 +123,8 @@ class SpeechClientTest {
         assertEquals("minecraft:apple", o.get("target_id").getAsString());
         assertEquals("りんご", o.get("expected_kana").getAsString());
         assertEquals(0, o.get("accent_nucleus").getAsInt());
-        assertEquals("balanced", o.get("strictness").getAsString());
-        assertEquals(0.78, o.get("phoneme_threshold").getAsDouble(), 1e-9);
+        assertEquals("lenient", o.get("strictness").getAsString());
+        assertEquals(Strictness.LENIENT.phonemeThreshold, o.get("phoneme_threshold").getAsDouble(), 1e-9);
         assertEquals(3, o.getAsJsonArray("expected_contour").size());
     }
 

@@ -34,6 +34,11 @@ public final class VadDetector {
         this.minSpeechFrames = minSpeechFrames;
     }
 
+    /** Starts from the measured room noise instead of assuming a silent room. */
+    public void seedNoiseFloor(double rms) {
+        if (rms > 0 && Double.isFinite(rms)) noiseFloor = Math.min(rms, 0.1);
+    }
+
     public double threshold() {
         return Math.max(baseThreshold, noiseFloor * 3.0);
     }

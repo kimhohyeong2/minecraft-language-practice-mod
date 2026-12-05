@@ -88,8 +88,18 @@ public final class SpeechService {
     public void speak(String language, String text) {
         KotobaConfig cfg = KotobaCraft.config();
         client.tts(language, text, cfg.ttsRate)
-                .thenAccept(TtsPlayer::playWav)
+                .thenAccept(wav -> {
+                    long ms = 1500;
+                    try {
+                        var pcm = com.kotobacraft.audio.WavCodec.decode(wav);
+                        ms = pcm.samples().length * 1000L / Math.max(1, pcm.sampleRate());
+                    } catch (Exception ignored) {
+                    }
+                    recorder.suppressFor(ms + 400);
+                    TtsPlayer.playWav(wav);
+                })
                 .exceptionally(t -> {
+                    recorder.suppressFor(2000);
                     if (!TtsPlayer.sayFallback(language, text, cfg.ttsRate)) notice = "TTS 사용 불가: " + SpeechClient.describe(t);
                     return null;
                 });

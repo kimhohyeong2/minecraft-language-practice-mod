@@ -100,6 +100,16 @@ public final class ChallengeController {
         if (a != current || a.submitted) return;
         a.lastEval = r;
         long now = System.currentTimeMillis();
+        KotobaCraft.LOGGER.info("[KotobaCraft] eval target={} heard='{}' kana='{}' pron={} pitch={} tier={} passed={}",
+                a.prompt.ttsText(), r.recognizedRaw, r.recognizedKana, String.format("%.2f", r.pronunciationScore),
+                String.format("%.2f", r.pitchScore), r.tier, r.passed);
+        boolean heardNothing = !r.passed && !r.offlineMock
+                && (r.recognizedRaw == null || r.recognizedRaw.isBlank()) && (r.recognizedKana == null || r.recognizedKana.isBlank());
+        if (heardNothing && now < a.deadlineMs - 1500) {
+            SpeechService.get().setNotice("말소리를 못 알아들었어요 — 다시 말해 보세요");
+            beginAttempt(a);
+            return;
+        }
         if (r.retry) {
             if (now < a.deadlineMs) beginAttempt(a);
             return;
