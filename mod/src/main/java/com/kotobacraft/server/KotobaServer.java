@@ -165,6 +165,7 @@ public final class KotobaServer {
             if (s == null) return;
             try {
                 s.settings = KotobaConfig.fromJson(payload.json());
+                com.kotobacraft.server.companion.CompanionManager.setWanted(ctx.player(), s.settings.companion); // companion (N1)
             } catch (Exception e) {
                 KotobaCraft.LOGGER.warn("Bad client settings from {}: {}", ctx.player().getName().getString(), e.toString());
             }
@@ -204,6 +205,30 @@ public final class KotobaServer {
             String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
             if (path.endsWith("_ore") || path.equals("ancient_debris")) maybeLucky(sp);
         });
+        // ---- B1: building (block placement word challenge + building phrases), creative and survival ----
+        BuildingEvents.register(KotobaServer::participates,
+                (p, itemId) -> {
+                    PlayerSession s = SESSIONS.get(p.getUUID());
+                    long now = System.currentTimeMillis();
+                    if (s == null || s.queue.active() != null || s.queue.waitingCount() != 0 || !teachable(itemId)
+                            || !s.state.shouldTrigger(itemId, now)) return false;
+                    ChallengeKind kind = s.state.level(itemId) >= 1 ? ChallengeKind.REFRESHER : ChallengeKind.PICKUP;
+                    offer(s, kind, itemId, itemId, 1, p.getInventory().getSelectedSlot(), false);
+                    startNext(p, s, now);
+                    return s.queue.active() != null;
+                },
+                (p, id) -> {
+                    PlayerSession s = SESSIONS.get(p.getUUID());
+                    if (s == null || s.queue.active() != null || s.queue.waitingCount() != 0 || !KotobaCraft.lexicon().contains(id)) return false;
+                    long now = System.currentTimeMillis();
+                    var record = s.state.record(id);
+                    if (now - record.lastSeenMs < 600_000L) return false;
+                    offer(s, ChallengeKind.EVERYDAY, id, null, 0, -1, false);
+                    startNext(p, s, now);
+                    record.lastSeenMs = now;
+                    return true;
+                });
+        // ---- end B1 ----
     }
 
     // ------------------------------------------------------------------ lifecycle
@@ -280,7 +305,8 @@ public final class KotobaServer {
     }
 
     private static boolean participates(ServerPlayer p) {
-        return WorldToggle.enabled() && !p.isSpectator() && !p.isCreative() && ServerPlayNetworking.canSend(p, ChallengeStart.TYPE);
+        // Creative builders take part too (B1: no item loss there, and no inventory/hotbar-scan triggers).
+        return WorldToggle.enabled() && !p.isSpectator() && ServerPlayNetworking.canSend(p, ChallengeStart.TYPE);
     }
 
     // ------------------------------------------------------------------ tick
@@ -306,8 +332,15 @@ public final class KotobaServer {
                 s.lastCounts = ItemUtil.countAll(p.getInventory());
                 continue;
             }
-            if (tickCount % 4 == 0) scanInventory(p, s, now);
-            if (tickCount % 5 == 0) scanHeld(p, s, now);
+            if (p.isCreative()) {
+                // Creative menu picks would spam: only block placement (BuildingEvents) asks words here.
+                if (tickCount % 4 == 0) s.lastCounts = ItemUtil.countAll(p.getInventory());
+                s.lastHeldId = ItemUtil.id(p.getMainHandItem());
+                s.lastHeldSlot = p.getInventory().getSelectedSlot();
+            } else {
+                if (tickCount % 4 == 0) scanInventory(p, s, now);
+                if (tickCount % 5 == 0) scanHeld(p, s, now);
+            }
             if (tickCount % 20 == 0) scanMobs(p, s, now);
             Challenge active = s.queue.active();
             if (active != null && now > active.deadlineMs + GRACE_MS) resolve(p, s, active, Tier.TIMEOUT, likelyPhrase(s, active), "");
@@ -358,7 +391,7 @@ public final class KotobaServer {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.isEmpty()) return InteractionResult.PASS;
         boolean sealed = ItemUtil.isLocked(stack);
-        if (!level.isClientSide() && player instanceof ServerPlayer sp && participates(sp)) {
+        if (!level.isClientSide() && player instanceof ServerPlayer sp && participates(sp) && !sp.isCreative()) {
             PlayerSession s = SESSIONS.get(sp.getUUID());
             if (s != null) {
                 int slot = hand == InteractionHand.MAIN_HAND ? sp.getInventory().getSelectedSlot() : -1;
@@ -486,6 +519,7 @@ public final class KotobaServer {
 
     private static void resolve(ServerPlayer p, PlayerSession s, Challenge c, Tier tier, boolean phrase, String shown) {
         s.queue.complete(c.id);
+        if (c.kind == ChallengeKind.COMPANION && tier.failed()) { companionMiss(p, s, c, tier); return; } // companion talk (N2)
         long now = System.currentTimeMillis();
         KotobaConfig cfg = s.settings;
         LexiconEntry entry = KotobaCraft.lexicon().get(c.targetId);
@@ -535,7 +569,9 @@ public final class KotobaServer {
             message = Msg.shield();
         } else {
             if (c.kind == ChallengeKind.SHOUT) GameEffects.enrage(p, 10);
-            if (c.kind.itemBound && c.kind != ChallengeKind.SEALED && o.loseItem()) {
+            if (p.isCreative() && c.kind.itemBound) {
+                message = (tier == Tier.TIMEOUT ? "時間切れ… " : "残念… ") + "크리에이티브 모드라 아이템은 그대로예요";
+            } else if (c.kind.itemBound && c.kind != ChallengeKind.SEALED && o.loseItem()) {
                 int[] r = loseItems(p, c, cfg.enchantedProtectMode);
                 itemLost = r[0] > 0;
                 if (r[0] > 0) GameEffects.vanish(p);
@@ -546,7 +582,7 @@ public final class KotobaServer {
             } else {
                 message = Msg.failedEvent(tier, c.kind);
             }
-            if (o.applyDebuff()) GameEffects.apply(p, RewardPlanner.failDebuff(s.state.consecutiveFails));
+            if (o.applyDebuff() && !p.isCreative()) GameEffects.apply(p, RewardPlanner.failDebuff(s.state.consecutiveFails));
         }
         if (tier == Tier.FAIL || tier == Tier.TIMEOUT) {
             Component answer = Msg.answer(entry, phrase, shown);
@@ -617,5 +653,29 @@ public final class KotobaServer {
         } catch (Exception e) {
             return itemId;
         }
+    }
+
+    // ------------------------------------------------------------------ companion talk (N2)
+
+    /** True when the player takes part and has no active or queued challenge (the companion may start a talk). */
+    public static boolean companionReady(ServerPlayer p) {
+        PlayerSession s = SESSIONS.get(p.getUUID());
+        return s != null && participates(p) && p.isAlive() && s.queue.active() == null && s.queue.waitingCount() == 0;
+    }
+
+    /** Starts a companion reply challenge for lexicon id {@code kotoba:companion/...}; false when busy. */
+    public static boolean startCompanionChallenge(ServerPlayer p, String id) {
+        if (!companionReady(p) || !KotobaCraft.lexicon().contains(id)) return false;
+        PlayerSession s = SESSIONS.get(p.getUUID());
+        offer(s, ChallengeKind.COMPANION, id, null, 0, -1, false);
+        startNext(p, s, System.currentTimeMillis());
+        return true;
+    }
+
+    /** A missed companion reply never punishes: no combo/fever/debuff change; the companion shows the model answer. */
+    private static void companionMiss(ServerPlayer p, PlayerSession s, Challenge c, Tier tier) {
+        String message = com.kotobacraft.server.companion.CompanionTalk.onMiss(p, c.targetId);
+        ServerPlayNetworking.send(p, new ChallengeEnd(c.id, tier.name(), s.state.combo, 0,
+                s.state.activeFeverLevel(System.currentTimeMillis()), s.state.shieldCharges, false, false, message));
     }
 }

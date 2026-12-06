@@ -161,6 +161,22 @@ public final class KotobaPayloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    // --- Companion conversation practice (N2) ---
+    /** S2C: the companion (entity id) says a line; {@code glossJson} = snake_case gloss array or "". */
+    public record CompanionSay(int entityId, String ja, String kana, String ko, String glossJson) implements CustomPacketPayload {
+        public static final Type<CompanionSay> TYPE = typeOf("companion_say");
+        public static final StreamCodec<ByteBuf, CompanionSay> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, CompanionSay::entityId,
+                ByteBufCodecs.STRING_UTF8, CompanionSay::ja,
+                ByteBufCodecs.STRING_UTF8, CompanionSay::kana,
+                ByteBufCodecs.STRING_UTF8, CompanionSay::ko,
+                ByteBufCodecs.stringUtf8(16_000), CompanionSay::glossJson,
+                CompanionSay::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register() {
         PayloadTypeRegistry.clientboundPlay().register(WorldStatus.TYPE, WorldStatus.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SetWorldEnabled.TYPE, SetWorldEnabled.CODEC);
@@ -172,5 +188,6 @@ public final class KotobaPayloads {
         PayloadTypeRegistry.serverboundPlay().register(ShopRequest.TYPE, ShopRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ShopBuy.TYPE, ShopBuy.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ShopState.TYPE, ShopState.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(CompanionSay.TYPE, CompanionSay.CODEC); // companion talk (N2)
     }
 }

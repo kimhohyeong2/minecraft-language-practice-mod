@@ -40,6 +40,7 @@ public class KotobaCraftClient implements ClientModInitializer {
         KotobaKeys.register();
         SpeechService.get().recorder().configure(KotobaCraft.config().micDevice, KotobaCraft.config().micSensitivity);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(KotobaCraft.MOD_ID, "challenge"), new ChallengeHud());
+        com.kotobacraft.client.companion.CompanionRenderer.register(); // companion ユキ (N1)
 
         ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.ChallengeStart.TYPE, (p, ctx) -> ChallengeController.onStart(p));
         ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.ChallengeEnd.TYPE, (p, ctx) -> ChallengeController.onEnd(p));
@@ -67,6 +68,13 @@ public class KotobaCraftClient implements ClientModInitializer {
             ClientState.set(null);
         });
         ClientTickEvents.END_CLIENT_TICK.register(KotobaCraftClient::tick);
+        // --- Companion conversation practice (N2): speech bubble + reactions ---
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(KotobaCraft.MOD_ID, "companion_speech"),
+                new com.kotobacraft.client.companion.CompanionSpeechHud());
+        ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.CompanionSay.TYPE,
+                (p, ctx) -> com.kotobacraft.client.companion.CompanionSpeechHud.onSay(p));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> com.kotobacraft.client.companion.CompanionSpeechHud.tick());
+        ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> com.kotobacraft.client.companion.CompanionSpeechHud.reset());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> SpeechService.get().shutdown());
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (ItemUtil.isSealed(stack)) {

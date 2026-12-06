@@ -28,6 +28,7 @@ public class KotobaCraft implements ModInitializer {
         reloadLexicon();
         KotobaPayloads.register();
         KotobaServer.init();
+        com.kotobacraft.server.companion.CompanionManager.init(); // companion ユキ (N1)
         LOGGER.info("KotobaCraft initialized ({} lexicon entries from {})", lexicon.size(), lexicon.source());
     }
 
@@ -62,6 +63,8 @@ public class KotobaCraft implements ModInitializer {
                 .findPath("assets/kotobacraft/data/lexicon_everyday.json").ifPresent(ext::add);
         FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow()
                 .findPath("assets/kotobacraft/data/lexicon_actions.json").ifPresent(ext::add);
+        FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow() // B1: building phrases
+                .findPath("assets/kotobacraft/data/lexicon_building.json").ifPresent(ext::add);
         ext.add(FabricLoader.getInstance().getConfigDir().resolve("kotobacraft").resolve("lexicon_ja_en.json"));
         String prop = System.getProperty("kotobacraft.lexicon");
         if (config.externalLexiconPath != null && !config.externalLexiconPath.isBlank()) ext.add(Path.of(config.externalLexiconPath));
@@ -72,6 +75,8 @@ public class KotobaCraft implements ModInitializer {
         // Verb/adjective cards from sentence glosses (hand-made entries with the same id win).
         var cards = com.kotobacraft.core.lexicon.WordCards.generate(lexicon.all());
         if (!cards.isEmpty()) lexicon = lexicon.withFallback(cards);
+        // Companion conversation practice (N2): each dialogue's replies as one challenge entry.
+        lexicon = lexicon.withFallback(com.kotobacraft.server.companion.CompanionDialogues.lexiconEntries());
         LOGGER.info("Lexicon loaded: {} embedded + {} external entries -> {} total", report.embedded(), report.external(), lexicon.size());
         return lexicon;
     }

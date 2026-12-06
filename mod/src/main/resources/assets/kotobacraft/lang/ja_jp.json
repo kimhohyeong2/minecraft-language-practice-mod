@@ -4,5 +4,6 @@
   "key.kotobacraft.talk": "話す (プッシュトゥトーク)",
   "key.kotobacraft.book": "言霊図鑑",
   "key.kotobacraft.settings": "言霊設定",
-  "key.kotobacraft.shop": "言霊ショップ"
+  "key.kotobacraft.shop": "言霊ショップ",
+  "entity.kotobacraft.companion": "仲間のユキ"
 }

@@ -90,7 +90,10 @@ public final class KotobaSettingsScreen extends Screen {
         worldButton = addRenderableWidget(Button.builder(Component.literal(worldLabel()), b -> {
             if (com.kotobacraft.client.KotobaCraftClient.worldKnown && com.kotobacraft.client.KotobaCraftClient.worldCanToggle)
                 com.kotobacraft.client.KotobaCraftClient.requestWorldEnabled(!com.kotobacraft.server.WorldToggle.enabled());
-        }).bounds(px + 10, y0 + rowH * 7, pw - 20, bh).build());
+        }).bounds(px + 10, y0 + rowH * 7, pw - 20 - 93, bh).build());
+        // ---- companion ユキ on/off (N1): applied on the server when the settings are sent (on close)
+        addRenderableWidget(toggle(px + pw - 100, y0 + rowH * 7, 90, bh, "동료 표시", () -> cfg.companion, v -> cfg.companion = v))
+                .setTooltip(Tooltip.create(Component.literal("따라다니는 동료 ユキ를 표시합니다. 우클릭하면 대화 연습!")));
 
         // ---- microphone: device + sensitivity (live meter is drawn next to the status line)
         devices = new java.util.ArrayList<>();

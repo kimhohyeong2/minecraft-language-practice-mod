@@ -1,0 +1,1971 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "kotoba:phrase/build_akai",
+      "category": "event",
+      "icon": "minecraft:red_wool",
+      "ko": "빨간 (빨갛다)",
+      "ja": {
+        "kanji": "赤い",
+        "kana": "あかい",
+        "gloss": [
+          {
+            "t": "赤い",
+            "r": "あかい",
+            "ko": "빨간",
+            "pos": "adj",
+            "base": "赤い",
+            "base_r": "あかい",
+            "base_ko": "빨갛다",
+            "note": "い형용사: 명사 앞에 그대로 붙어요"
+          }
+        ],
+        "sentence": {
+          "kanji": "赤いブロックを置こう",
+          "kana": "あかいぶろっくをおこう",
+          "ko": "빨간 블록을 놓자.",
+          "gloss": [
+            {
+              "t": "赤い",
+              "r": "あかい",
+              "ko": "빨간",
+              "pos": "adj",
+              "base": "赤い",
+              "base_r": "あかい",
+              "base_ko": "빨갛다",
+              "note": "い형용사: 명사 앞에 그대로 붙어요"
+            },
+            {
+              "t": "ブロック",
+              "r": "ぶろっく",
+              "ko": "블록",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        },
+        "sentences": [
+          {
+            "kanji": "赤色のブロックを置こう",
+            "kana": "あかいろのぶろっくをおこう",
+            "ko": "빨간색 블록을 놓자.",
+            "gloss": [
+              {
+                "t": "赤色",
+                "r": "あかいろ",
+                "ko": "빨간색",
+                "pos": "noun",
+                "note": "〜色(いろ) = ~색"
+              },
+              {
+                "t": "の",
+                "r": "の",
+                "ko": "~의",
+                "pos": "particle",
+                "note": "명사를 꾸밀 때: 〜の + 명사"
+              },
+              {
+                "t": "ブロック",
+                "r": "ぶろっく",
+                "ko": "블록",
+                "pos": "noun"
+              },
+              {
+                "t": "を",
+                "r": "を",
+                "ko": "~을/를",
+                "pos": "particle",
+                "note": "목적격 조사 (을/를)"
+              },
+              {
+                "t": "置こう",
+                "r": "おこう",
+                "ko": "놓자",
+                "pos": "verb",
+                "base": "置く",
+                "base_r": "おく",
+                "base_ko": "놓다",
+                "note": "〜(よ)う = 의지형 (~하자)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_aoi",
+      "category": "event",
+      "icon": "minecraft:blue_wool",
+      "ko": "파란 (파랗다)",
+      "ja": {
+        "kanji": "青い",
+        "kana": "あおい",
+        "gloss": [
+          {
+            "t": "青い",
+            "r": "あおい",
+            "ko": "파란",
+            "pos": "adj",
+            "base": "青い",
+            "base_r": "あおい",
+            "base_ko": "파랗다",
+            "note": "い형용사: 명사 앞에 그대로 붙어요"
+          }
+        ],
+        "sentence": {
+          "kanji": "青いブロックを置こう",
+          "kana": "あおいぶろっくをおこう",
+          "ko": "파란 블록을 놓자.",
+          "gloss": [
+            {
+              "t": "青い",
+              "r": "あおい",
+              "ko": "파란",
+              "pos": "adj",
+              "base": "青い",
+              "base_r": "あおい",
+              "base_ko": "파랗다",
+              "note": "い형용사: 명사 앞에 그대로 붙어요"
+            },
+            {
+              "t": "ブロック",
+              "r": "ぶろっく",
+              "ko": "블록",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        },
+        "sentences": [
+          {
+            "kanji": "青色のブロックを置こう",
+            "kana": "あおいろのぶろっくをおこう",
+            "ko": "파란색 블록을 놓자.",
+            "gloss": [
+              {
+                "t": "青色",
+                "r": "あおいろ",
+                "ko": "파란색",
+                "pos": "noun",
+                "note": "〜色(いろ) = ~색"
+              },
+              {
+                "t": "の",
+                "r": "の",
+                "ko": "~의",
+                "pos": "particle",
+                "note": "명사를 꾸밀 때: 〜の + 명사"
+              },
+              {
+                "t": "ブロック",
+                "r": "ぶろっく",
+                "ko": "블록",
+                "pos": "noun"
+              },
+              {
+                "t": "を",
+                "r": "を",
+                "ko": "~을/를",
+                "pos": "particle",
+                "note": "목적격 조사 (을/를)"
+              },
+              {
+                "t": "置こう",
+                "r": "おこう",
+                "ko": "놓자",
+                "pos": "verb",
+                "base": "置く",
+                "base_r": "おく",
+                "base_ko": "놓다",
+                "note": "〜(よ)う = 의지형 (~하자)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_shiroi",
+      "category": "event",
+      "icon": "minecraft:white_wool",
+      "ko": "하얀 (하얗다)",
+      "ja": {
+        "kanji": "白い",
+        "kana": "しろい",
+        "gloss": [
+          {
+            "t": "白い",
+            "r": "しろい",
+            "ko": "하얀",
+            "pos": "adj",
+            "base": "白い",
+            "base_r": "しろい",
+            "base_ko": "하얗다",
+            "note": "い형용사: 명사 앞에 그대로 붙어요"
+          }
+        ],
+        "sentence": {
+          "kanji": "白いブロックを置こう",
+          "kana": "しろいぶろっくをおこう",
+          "ko": "하얀 블록을 놓자.",
+          "gloss": [
+            {
+              "t": "白い",
+              "r": "しろい",
+              "ko": "하얀",
+              "pos": "adj",
+              "base": "白い",
+              "base_r": "しろい",
+              "base_ko": "하얗다",
+              "note": "い형용사: 명사 앞에 그대로 붙어요"
+            },
+            {
+              "t": "ブロック",
+              "r": "ぶろっく",
+              "ko": "블록",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        },
+        "sentences": [
+          {
+            "kanji": "白色のブロックを置こう",
+            "kana": "しろいろのぶろっくをおこう",
+            "ko": "흰색 블록을 놓자.",
+            "gloss": [
+              {
+                "t": "白色",
+                "r": "しろいろ",
+                "ko": "흰색",
+                "pos": "noun",
+                "note": "〜色(いろ) = ~색"
+              },
+              {
+                "t": "の",
+                "r": "の",
+                "ko": "~의",
+                "pos": "particle",
+                "note": "명사를 꾸밀 때: 〜の + 명사"
+              },
+              {
+                "t": "ブロック",
+                "r": "ぶろっく",
+                "ko": "블록",
+                "pos": "noun"
+              },
+              {
+                "t": "を",
+                "r": "を",
+                "ko": "~을/를",
+                "pos": "particle",
+                "note": "목적격 조사 (을/를)"
+              },
+              {
+                "t": "置こう",
+                "r": "おこう",
+                "ko": "놓자",
+                "pos": "verb",
+                "base": "置く",
+                "base_r": "おく",
+                "base_ko": "놓다",
+                "note": "〜(よ)う = 의지형 (~하자)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_kuroi",
+      "category": "event",
+      "icon": "minecraft:black_wool",
+      "ko": "까만 (까맣다)",
+      "ja": {
+        "kanji": "黒い",
+        "kana": "くろい",
+        "gloss": [
+          {
+            "t": "黒い",
+            "r": "くろい",
+            "ko": "까만",
+            "pos": "adj",
+            "base": "黒い",
+            "base_r": "くろい",
+            "base_ko": "까맣다",
+            "note": "い형용사: 명사 앞에 그대로 붙어요"
+          }
+        ],
+        "sentence": {
+          "kanji": "黒いブロックを置こう",
+          "kana": "くろいぶろっくをおこう",
+          "ko": "까만 블록을 놓자.",
+          "gloss": [
+            {
+              "t": "黒い",
+              "r": "くろい",
+              "ko": "까만",
+              "pos": "adj",
+              "base": "黒い",
+              "base_r": "くろい",
+              "base_ko": "까맣다",
+              "note": "い형용사: 명사 앞에 그대로 붙어요"
+            },
+            {
+              "t": "ブロック",
+              "r": "ぶろっく",
+              "ko": "블록",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        },
+        "sentences": [
+          {
+            "kanji": "黒色のブロックを置こう",
+            "kana": "くろいろのぶろっくをおこう",
+            "ko": "검은색 블록을 놓자.",
+            "gloss": [
+              {
+                "t": "黒色",
+                "r": "くろいろ",
+                "ko": "검은색",
+                "pos": "noun",
+                "note": "〜色(いろ) = ~색"
+              },
+              {
+                "t": "の",
+                "r": "の",
+                "ko": "~의",
+                "pos": "particle",
+                "note": "명사를 꾸밀 때: 〜の + 명사"
+              },
+              {
+                "t": "ブロック",
+                "r": "ぶろっく",
+                "ko": "블록",
+                "pos": "noun"
+              },
+              {
+                "t": "を",
+                "r": "を",
+                "ko": "~을/를",
+                "pos": "particle",
+                "note": "목적격 조사 (을/를)"
+              },
+              {
+                "t": "置こう",
+                "r": "おこう",
+                "ko": "놓자",
+                "pos": "verb",
+                "base": "置く",
+                "base_r": "おく",
+                "base_ko": "놓다",
+                "note": "〜(よ)う = 의지형 (~하자)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_kiiroi",
+      "category": "event",
+      "icon": "minecraft:yellow_wool",
+      "ko": "노란 (노랗다)",
+      "ja": {
+        "kanji": "黄色い",
+        "kana": "きいろい",
+        "gloss": [
+          {
+            "t": "黄色い",
+            "r": "きいろい",
+            "ko": "노란",
+            "pos": "adj",
+            "base": "黄色い",
+            "base_r": "きいろい",
+            "base_ko": "노랗다",
+            "note": "い형용사: 명사 앞에 그대로 붙어요"
+          }
+        ],
+        "sentence": {
+          "kanji": "黄色いブロックを置こう",
+          "kana": "きいろいぶろっくをおこう",
+          "ko": "노란 블록을 놓자.",
+          "gloss": [
+            {
+              "t": "黄色い",
+              "r": "きいろい",
+              "ko": "노란",
+              "pos": "adj",
+              "base": "黄色い",
+              "base_r": "きいろい",
+              "base_ko": "노랗다",
+              "note": "い형용사: 명사 앞에 그대로 붙어요"
+            },
+            {
+              "t": "ブロック",
+              "r": "ぶろっく",
+              "ko": "블록",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        },
+        "sentences": [
+          {
+            "kanji": "黄色のブロックを置こう",
+            "kana": "きいろのぶろっくをおこう",
+            "ko": "노란색 블록을 놓자.",
+            "gloss": [
+              {
+                "t": "黄色",
+                "r": "きいろ",
+                "ko": "노란색",
+                "pos": "noun",
+                "note": "〜色(いろ) = ~색"
+              },
+              {
+                "t": "の",
+                "r": "の",
+                "ko": "~의",
+                "pos": "particle",
+                "note": "명사를 꾸밀 때: 〜の + 명사"
+              },
+              {
+                "t": "ブロック",
+                "r": "ぶろっく",
+                "ko": "블록",
+                "pos": "noun"
+              },
+              {
+                "t": "を",
+                "r": "を",
+                "ko": "~을/를",
+                "pos": "particle",
+                "note": "목적격 조사 (을/를)"
+              },
+              {
+                "t": "置こう",
+                "r": "おこう",
+                "ko": "놓자",
+                "pos": "verb",
+                "base": "置く",
+                "base_r": "おく",
+                "base_ko": "놓다",
+                "note": "〜(よ)う = 의지형 (~하자)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_midori",
+      "category": "event",
+      "icon": "minecraft:green_wool",
+      "ko": "초록(의)",
+      "ja": {
+        "kanji": "緑の",
+        "kana": "みどりの",
+        "gloss": [
+          {
+            "t": "緑",
+            "r": "みどり",
+            "ko": "초록",
+            "pos": "noun",
+            "note": "'緑'는 명사라서 〜の를 붙여 꾸며요"
+          },
+          {
+            "t": "の",
+            "r": "の",
+            "ko": "~의",
+            "pos": "particle",
+            "note": "명사를 꾸밀 때: 〜の + 명사"
+          }
+        ],
+        "sentence": {
+          "kanji": "緑のブロックを置こう",
+          "kana": "みどりのぶろっくをおこう",
+          "ko": "초록 블록을 놓자.",
+          "gloss": [
+            {
+              "t": "緑",
+              "r": "みどり",
+              "ko": "초록",
+              "pos": "noun",
+              "note": "'緑'는 명사라서 〜の를 붙여 꾸며요"
+            },
+            {
+              "t": "の",
+              "r": "の",
+              "ko": "~의",
+              "pos": "particle",
+              "note": "명사를 꾸밀 때: 〜の + 명사"
+            },
+            {
+              "t": "ブロック",
+              "r": "ぶろっく",
+              "ko": "블록",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        },
+        "sentences": [
+          {
+            "kanji": "緑色のブロックを置こう",
+            "kana": "みどりいろのぶろっくをおこう",
+            "ko": "초록색 블록을 놓자.",
+            "gloss": [
+              {
+                "t": "緑色",
+                "r": "みどりいろ",
+                "ko": "초록색",
+                "pos": "noun",
+                "note": "〜色(いろ) = ~색"
+              },
+              {
+                "t": "の",
+                "r": "の",
+                "ko": "~의",
+                "pos": "particle",
+                "note": "명사를 꾸밀 때: 〜の + 명사"
+              },
+              {
+                "t": "ブロック",
+                "r": "ぶろっく",
+                "ko": "블록",
+                "pos": "noun"
+              },
+              {
+                "t": "を",
+                "r": "を",
+                "ko": "~을/를",
+                "pos": "particle",
+                "note": "목적격 조사 (을/를)"
+              },
+              {
+                "t": "置こう",
+                "r": "おこう",
+                "ko": "놓자",
+                "pos": "verb",
+                "base": "置く",
+                "base_r": "おく",
+                "base_ko": "놓다",
+                "note": "〜(よ)う = 의지형 (~하자)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_ookii",
+      "category": "event",
+      "icon": "minecraft:oak_planks",
+      "ko": "큰 (크다)",
+      "ja": {
+        "kanji": "大きい",
+        "kana": "おおきい",
+        "gloss": [
+          {
+            "t": "大きい",
+            "r": "おおきい",
+            "ko": "큰",
+            "pos": "adj",
+            "base": "大きい",
+            "base_r": "おおきい",
+            "base_ko": "크다"
+          }
+        ],
+        "sentence": {
+          "kanji": "大きい家だね",
+          "kana": "おおきいいえだね",
+          "ko": "큰 집이네!",
+          "gloss": [
+            {
+              "t": "大きい",
+              "r": "おおきい",
+              "ko": "큰",
+              "pos": "adj",
+              "base": "大きい",
+              "base_r": "おおきい",
+              "base_ko": "크다"
+            },
+            {
+              "t": "家",
+              "r": "いえ",
+              "ko": "집",
+              "pos": "noun"
+            },
+            {
+              "t": "だ",
+              "r": "だ",
+              "ko": "~이다",
+              "pos": "aux",
+              "note": "반말 단정 (~이다)"
+            },
+            {
+              "t": "ね",
+              "r": "ね",
+              "ko": "~네",
+              "pos": "particle",
+              "note": "감탄·공감의 종조사 (~네/~지)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_chiisai",
+      "category": "event",
+      "icon": "minecraft:flower_pot",
+      "ko": "작은 (작다)",
+      "ja": {
+        "kanji": "小さい",
+        "kana": "ちいさい",
+        "gloss": [
+          {
+            "t": "小さい",
+            "r": "ちいさい",
+            "ko": "작은",
+            "pos": "adj",
+            "base": "小さい",
+            "base_r": "ちいさい",
+            "base_ko": "작다"
+          }
+        ],
+        "sentence": {
+          "kanji": "小さくてかわいいね",
+          "kana": "ちいさくてかわいいね",
+          "ko": "작고 귀엽네.",
+          "gloss": [
+            {
+              "t": "小さくて",
+              "r": "ちいさくて",
+              "ko": "작고",
+              "pos": "adj",
+              "base": "小さい",
+              "base_r": "ちいさい",
+              "base_ko": "작다",
+              "note": "〜くて = ~하고 (연결형)"
+            },
+            {
+              "t": "かわいい",
+              "r": "かわいい",
+              "ko": "귀엽다",
+              "pos": "adj",
+              "base": "かわいい",
+              "base_r": "かわいい",
+              "base_ko": "귀엽다"
+            },
+            {
+              "t": "ね",
+              "r": "ね",
+              "ko": "~네",
+              "pos": "particle",
+              "note": "감탄·공감의 종조사 (~네/~지)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_takai",
+      "category": "event",
+      "icon": "minecraft:scaffolding",
+      "ko": "높은 (높다)",
+      "ja": {
+        "kanji": "高い",
+        "kana": "たかい",
+        "gloss": [
+          {
+            "t": "高い",
+            "r": "たかい",
+            "ko": "높은",
+            "pos": "adj",
+            "base": "高い",
+            "base_r": "たかい",
+            "base_ko": "높다"
+          }
+        ],
+        "sentence": {
+          "kanji": "高くなってきた",
+          "kana": "たかくなってきた",
+          "ko": "점점 높아지고 있어!",
+          "gloss": [
+            {
+              "t": "高く",
+              "r": "たかく",
+              "ko": "높게",
+              "pos": "adj",
+              "base": "高い",
+              "base_r": "たかい",
+              "base_ko": "높다",
+              "note": "〜く + なる = ~해지다"
+            },
+            {
+              "t": "なってきた",
+              "r": "なってきた",
+              "ko": "되어 왔다",
+              "pos": "verb",
+              "base": "なる",
+              "base_r": "なる",
+              "base_ko": "되다",
+              "note": "〜てくる = 점점 ~해 오다 · 〜た = 과거"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_hikui",
+      "category": "event",
+      "icon": "minecraft:stone_slab",
+      "ko": "낮은 (낮다)",
+      "ja": {
+        "kanji": "低い",
+        "kana": "ひくい",
+        "gloss": [
+          {
+            "t": "低い",
+            "r": "ひくい",
+            "ko": "낮은",
+            "pos": "adj",
+            "base": "低い",
+            "base_r": "ひくい",
+            "base_ko": "낮다"
+          }
+        ],
+        "sentence": {
+          "kanji": "この壁はちょっと低いね",
+          "kana": "このかべわちょっとひくいね",
+          "ko": "이 벽은 좀 낮네.",
+          "gloss": [
+            {
+              "t": "この",
+              "r": "この",
+              "ko": "이",
+              "pos": "other",
+              "note": "연체사: 이 ~ (명사 앞)"
+            },
+            {
+              "t": "壁",
+              "r": "かべ",
+              "ko": "벽",
+              "pos": "noun"
+            },
+            {
+              "t": "は",
+              "r": "わ",
+              "ko": "~은/는",
+              "pos": "particle",
+              "note": "주제 조사 (은/는) · 'わ'로 읽어요"
+            },
+            {
+              "t": "ちょっと",
+              "r": "ちょっと",
+              "ko": "좀",
+              "pos": "adverb"
+            },
+            {
+              "t": "低い",
+              "r": "ひくい",
+              "ko": "낮다",
+              "pos": "adj",
+              "base": "低い",
+              "base_r": "ひくい",
+              "base_ko": "낮다"
+            },
+            {
+              "t": "ね",
+              "r": "ね",
+              "ko": "~네",
+              "pos": "particle",
+              "note": "감탄·공감의 종조사 (~네/~지)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_marui",
+      "category": "event",
+      "icon": "minecraft:snowball",
+      "ko": "둥근 (둥글다)",
+      "ja": {
+        "kanji": "丸い",
+        "kana": "まるい",
+        "gloss": [
+          {
+            "t": "丸い",
+            "r": "まるい",
+            "ko": "둥근",
+            "pos": "adj",
+            "base": "丸い",
+            "base_r": "まるい",
+            "base_ko": "둥글다"
+          }
+        ],
+        "sentence": {
+          "kanji": "丸い窓にしよう",
+          "kana": "まるいまどにしよう",
+          "ko": "둥근 창문으로 하자.",
+          "gloss": [
+            {
+              "t": "丸い",
+              "r": "まるい",
+              "ko": "둥근",
+              "pos": "adj",
+              "base": "丸い",
+              "base_r": "まるい",
+              "base_ko": "둥글다"
+            },
+            {
+              "t": "窓",
+              "r": "まど",
+              "ko": "창문",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~로",
+              "pos": "particle",
+              "note": "〜にする = ~로 하다(정하다)"
+            },
+            {
+              "t": "しよう",
+              "r": "しよう",
+              "ko": "하자",
+              "pos": "verb",
+              "base": "する",
+              "base_r": "する",
+              "base_ko": "하다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_shikakui",
+      "category": "event",
+      "icon": "minecraft:crafting_table",
+      "ko": "네모난 (네모나다)",
+      "ja": {
+        "kanji": "四角い",
+        "kana": "しかくい",
+        "gloss": [
+          {
+            "t": "四角い",
+            "r": "しかくい",
+            "ko": "네모난",
+            "pos": "adj",
+            "base": "四角い",
+            "base_r": "しかくい",
+            "base_ko": "네모나다"
+          }
+        ],
+        "sentence": {
+          "kanji": "四角い部屋を作ろう",
+          "kana": "しかくいへやをつくろう",
+          "ko": "네모난 방을 만들자.",
+          "gloss": [
+            {
+              "t": "四角い",
+              "r": "しかくい",
+              "ko": "네모난",
+              "pos": "adj",
+              "base": "四角い",
+              "base_r": "しかくい",
+              "base_ko": "네모나다"
+            },
+            {
+              "t": "部屋",
+              "r": "へや",
+              "ko": "방",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "作ろう",
+              "r": "つくろう",
+              "ko": "만들자",
+              "pos": "verb",
+              "base": "作る",
+              "base_r": "つくる",
+              "base_ko": "만들다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_ue",
+      "category": "event",
+      "icon": "minecraft:ladder",
+      "ko": "위",
+      "ja": {
+        "kanji": "上",
+        "kana": "うえ",
+        "gloss": [
+          {
+            "t": "上",
+            "r": "うえ",
+            "ko": "위",
+            "pos": "noun"
+          }
+        ],
+        "sentence": {
+          "kanji": "上に置こう",
+          "kana": "うえにおこう",
+          "ko": "위에 놓자.",
+          "gloss": [
+            {
+              "t": "上",
+              "r": "うえ",
+              "ko": "위",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에",
+              "pos": "particle",
+              "note": "장소·방향 조사 (에)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_shita",
+      "category": "event",
+      "icon": "minecraft:dirt",
+      "ko": "아래",
+      "ja": {
+        "kanji": "下",
+        "kana": "した",
+        "gloss": [
+          {
+            "t": "下",
+            "r": "した",
+            "ko": "아래",
+            "pos": "noun"
+          }
+        ],
+        "sentence": {
+          "kanji": "下に置こう",
+          "kana": "したにおこう",
+          "ko": "아래에 놓자.",
+          "gloss": [
+            {
+              "t": "下",
+              "r": "した",
+              "ko": "아래",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에",
+              "pos": "particle",
+              "note": "장소·방향 조사 (에)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_migi",
+      "category": "event",
+      "icon": "minecraft:oak_sign",
+      "ko": "오른쪽",
+      "ja": {
+        "kanji": "右",
+        "kana": "みぎ",
+        "gloss": [
+          {
+            "t": "右",
+            "r": "みぎ",
+            "ko": "오른쪽",
+            "pos": "noun"
+          }
+        ],
+        "sentence": {
+          "kanji": "右に置こう",
+          "kana": "みぎにおこう",
+          "ko": "오른쪽에 놓자.",
+          "gloss": [
+            {
+              "t": "右",
+              "r": "みぎ",
+              "ko": "오른쪽",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에",
+              "pos": "particle",
+              "note": "장소·방향 조사 (에)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_hidari",
+      "category": "event",
+      "icon": "minecraft:oak_sign",
+      "ko": "왼쪽",
+      "ja": {
+        "kanji": "左",
+        "kana": "ひだり",
+        "gloss": [
+          {
+            "t": "左",
+            "r": "ひだり",
+            "ko": "왼쪽",
+            "pos": "noun"
+          }
+        ],
+        "sentence": {
+          "kanji": "左に置こう",
+          "kana": "ひだりにおこう",
+          "ko": "왼쪽에 놓자.",
+          "gloss": [
+            {
+              "t": "左",
+              "r": "ひだり",
+              "ko": "왼쪽",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에",
+              "pos": "particle",
+              "note": "장소·방향 조사 (에)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_mae",
+      "category": "event",
+      "icon": "minecraft:compass",
+      "ko": "앞",
+      "ja": {
+        "kanji": "前",
+        "kana": "まえ",
+        "gloss": [
+          {
+            "t": "前",
+            "r": "まえ",
+            "ko": "앞",
+            "pos": "noun"
+          }
+        ],
+        "sentence": {
+          "kanji": "前に置こう",
+          "kana": "まえにおこう",
+          "ko": "앞에 놓자.",
+          "gloss": [
+            {
+              "t": "前",
+              "r": "まえ",
+              "ko": "앞",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에",
+              "pos": "particle",
+              "note": "장소·방향 조사 (에)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_ushiro",
+      "category": "event",
+      "icon": "minecraft:compass",
+      "ko": "뒤",
+      "ja": {
+        "kanji": "後ろ",
+        "kana": "うしろ",
+        "gloss": [
+          {
+            "t": "後ろ",
+            "r": "うしろ",
+            "ko": "뒤",
+            "pos": "noun"
+          }
+        ],
+        "sentence": {
+          "kanji": "後ろに置こう",
+          "kana": "うしろにおこう",
+          "ko": "뒤에 놓자.",
+          "gloss": [
+            {
+              "t": "後ろ",
+              "r": "うしろ",
+              "ko": "뒤",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에",
+              "pos": "particle",
+              "note": "장소·방향 조사 (에)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_tonari",
+      "category": "event",
+      "icon": "minecraft:bricks",
+      "ko": "옆",
+      "ja": {
+        "kanji": "となり",
+        "kana": "となり",
+        "gloss": [
+          {
+            "t": "となり",
+            "r": "となり",
+            "ko": "옆",
+            "pos": "noun"
+          }
+        ],
+        "sentence": {
+          "kanji": "となりに置こう",
+          "kana": "となりにおこう",
+          "ko": "옆에 놓자.",
+          "gloss": [
+            {
+              "t": "となり",
+              "r": "となり",
+              "ko": "옆",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에",
+              "pos": "particle",
+              "note": "장소·방향 조사 (에)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_mannaka",
+      "category": "event",
+      "icon": "minecraft:target",
+      "ko": "한가운데",
+      "ja": {
+        "kanji": "真ん中",
+        "kana": "まんなか",
+        "gloss": [
+          {
+            "t": "真ん中",
+            "r": "まんなか",
+            "ko": "한가운데",
+            "pos": "noun"
+          }
+        ],
+        "sentence": {
+          "kanji": "真ん中に置こう",
+          "kana": "まんなかにおこう",
+          "ko": "한가운데에 놓자.",
+          "gloss": [
+            {
+              "t": "真ん中",
+              "r": "まんなか",
+              "ko": "한가운데",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에",
+              "pos": "particle",
+              "note": "장소·방향 조사 (에)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_ie_wo_tateyou",
+      "category": "event",
+      "icon": "minecraft:oak_door",
+      "ko": "집을 짓자!",
+      "ja": {
+        "kanji": "家を建てよう",
+        "kana": "いえをたてよう",
+        "gloss": [
+          {
+            "t": "家",
+            "r": "いえ",
+            "ko": "집",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle",
+            "note": "목적격 조사 (을/를)"
+          },
+          {
+            "t": "建てよう",
+            "r": "たてよう",
+            "ko": "짓자",
+            "pos": "verb",
+            "base": "建てる",
+            "base_r": "たてる",
+            "base_ko": "짓다",
+            "note": "〜(よ)う = 의지형 (~하자)"
+          }
+        ],
+        "sentence": {
+          "kanji": "家を建てよう",
+          "kana": "いえをたてよう",
+          "ko": "집을 짓자!",
+          "gloss": [
+            {
+              "t": "家",
+              "r": "いえ",
+              "ko": "집",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "建てよう",
+              "r": "たてよう",
+              "ko": "짓자",
+              "pos": "verb",
+              "base": "建てる",
+              "base_r": "たてる",
+              "base_ko": "짓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_yane_wo_tsukurou",
+      "category": "event",
+      "icon": "minecraft:oak_stairs",
+      "ko": "지붕을 만들자.",
+      "ja": {
+        "kanji": "屋根を作ろう",
+        "kana": "やねをつくろう",
+        "gloss": [
+          {
+            "t": "屋根",
+            "r": "やね",
+            "ko": "지붕",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle",
+            "note": "목적격 조사 (을/를)"
+          },
+          {
+            "t": "作ろう",
+            "r": "つくろう",
+            "ko": "만들자",
+            "pos": "verb",
+            "base": "作る",
+            "base_r": "つくる",
+            "base_ko": "만들다",
+            "note": "〜(よ)う = 의지형 (~하자)"
+          }
+        ],
+        "sentence": {
+          "kanji": "屋根を作ろう",
+          "kana": "やねをつくろう",
+          "ko": "지붕을 만들자.",
+          "gloss": [
+            {
+              "t": "屋根",
+              "r": "やね",
+              "ko": "지붕",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "作ろう",
+              "r": "つくろう",
+              "ko": "만들자",
+              "pos": "verb",
+              "base": "作る",
+              "base_r": "つくる",
+              "base_ko": "만들다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_mado_wo_tsukeyou",
+      "category": "event",
+      "icon": "minecraft:glass_pane",
+      "ko": "창문을 달자.",
+      "ja": {
+        "kanji": "窓をつけよう",
+        "kana": "まどをつけよう",
+        "gloss": [
+          {
+            "t": "窓",
+            "r": "まど",
+            "ko": "창문",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle",
+            "note": "목적격 조사 (을/를)"
+          },
+          {
+            "t": "つけよう",
+            "r": "つけよう",
+            "ko": "달자",
+            "pos": "verb",
+            "base": "つける",
+            "base_r": "つける",
+            "base_ko": "달다·붙이다",
+            "note": "〜(よ)う = 의지형 (~하자)"
+          }
+        ],
+        "sentence": {
+          "kanji": "窓をつけよう",
+          "kana": "まどをつけよう",
+          "ko": "창문을 달자.",
+          "gloss": [
+            {
+              "t": "窓",
+              "r": "まど",
+              "ko": "창문",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "つけよう",
+              "r": "つけよう",
+              "ko": "달자",
+              "pos": "verb",
+              "base": "つける",
+              "base_r": "つける",
+              "base_ko": "달다·붙이다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_doa_wa_doko_ni_shiyou",
+      "category": "event",
+      "icon": "minecraft:oak_door",
+      "ko": "문은 어디로 할까?",
+      "ja": {
+        "kanji": "ドアはどこにしよう？",
+        "kana": "どあわどこにしよう",
+        "gloss": [
+          {
+            "t": "ドア",
+            "r": "どあ",
+            "ko": "문",
+            "pos": "noun"
+          },
+          {
+            "t": "は",
+            "r": "わ",
+            "ko": "~은/는",
+            "pos": "particle",
+            "note": "주제 조사 (은/는) · 'わ'로 읽어요"
+          },
+          {
+            "t": "どこ",
+            "r": "どこ",
+            "ko": "어디",
+            "pos": "pronoun"
+          },
+          {
+            "t": "に",
+            "r": "に",
+            "ko": "~로",
+            "pos": "particle",
+            "note": "〜にする = ~로 하다(정하다)"
+          },
+          {
+            "t": "しよう",
+            "r": "しよう",
+            "ko": "할까",
+            "pos": "verb",
+            "base": "する",
+            "base_r": "する",
+            "base_ko": "하다",
+            "note": "〜(よ)う？ = ~할까? (스스로에게 묻기)"
+          }
+        ],
+        "sentence": {
+          "kanji": "ドアはどこにしよう？",
+          "kana": "どあわどこにしよう",
+          "ko": "문은 어디로 할까?",
+          "gloss": [
+            {
+              "t": "ドア",
+              "r": "どあ",
+              "ko": "문",
+              "pos": "noun"
+            },
+            {
+              "t": "は",
+              "r": "わ",
+              "ko": "~은/는",
+              "pos": "particle",
+              "note": "주제 조사 (은/는) · 'わ'로 읽어요"
+            },
+            {
+              "t": "どこ",
+              "r": "どこ",
+              "ko": "어디",
+              "pos": "pronoun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~로",
+              "pos": "particle",
+              "note": "〜にする = ~로 하다(정하다)"
+            },
+            {
+              "t": "しよう",
+              "r": "しよう",
+              "ko": "할까",
+              "pos": "verb",
+              "base": "する",
+              "base_r": "する",
+              "base_ko": "하다",
+              "note": "〜(よ)う？ = ~할까? (스스로에게 묻기)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_doa",
+      "category": "event",
+      "icon": "minecraft:oak_door",
+      "ko": "문",
+      "ja": {
+        "kanji": "ドア",
+        "kana": "どあ",
+        "gloss": [
+          {
+            "t": "ドア",
+            "r": "どあ",
+            "ko": "문",
+            "pos": "noun"
+          }
+        ],
+        "sentence": {
+          "kanji": "ドアをつけた",
+          "kana": "どあをつけた",
+          "ko": "문을 달았다.",
+          "gloss": [
+            {
+              "t": "ドア",
+              "r": "どあ",
+              "ko": "문",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "つけた",
+              "r": "つけた",
+              "ko": "달았다",
+              "pos": "verb",
+              "base": "つける",
+              "base_r": "つける",
+              "base_ko": "달다·붙이다",
+              "note": "〜た = 과거 (~했다)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_koko_ni_kaidan_wo_okou",
+      "category": "event",
+      "icon": "minecraft:stone_stairs",
+      "ko": "여기에 계단을 놓자.",
+      "ja": {
+        "kanji": "ここに階段を置こう",
+        "kana": "ここにかいだんをおこう",
+        "gloss": [
+          {
+            "t": "ここ",
+            "r": "ここ",
+            "ko": "여기",
+            "pos": "pronoun"
+          },
+          {
+            "t": "に",
+            "r": "に",
+            "ko": "~에",
+            "pos": "particle",
+            "note": "장소·방향 조사 (에)"
+          },
+          {
+            "t": "階段",
+            "r": "かいだん",
+            "ko": "계단",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle",
+            "note": "목적격 조사 (을/를)"
+          },
+          {
+            "t": "置こう",
+            "r": "おこう",
+            "ko": "놓자",
+            "pos": "verb",
+            "base": "置く",
+            "base_r": "おく",
+            "base_ko": "놓다",
+            "note": "〜(よ)う = 의지형 (~하자)"
+          }
+        ],
+        "sentence": {
+          "kanji": "ここに階段を置こう",
+          "kana": "ここにかいだんをおこう",
+          "ko": "여기에 계단을 놓자.",
+          "gloss": [
+            {
+              "t": "ここ",
+              "r": "ここ",
+              "ko": "여기",
+              "pos": "pronoun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에",
+              "pos": "particle",
+              "note": "장소·방향 조사 (에)"
+            },
+            {
+              "t": "階段",
+              "r": "かいだん",
+              "ko": "계단",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle",
+              "note": "목적격 조사 (을/를)"
+            },
+            {
+              "t": "置こう",
+              "r": "おこう",
+              "ko": "놓자",
+              "pos": "verb",
+              "base": "置く",
+              "base_r": "おく",
+              "base_ko": "놓다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_mou_sukoshi_takaku_shiyou",
+      "category": "event",
+      "icon": "minecraft:scaffolding",
+      "ko": "조금 더 높게 하자.",
+      "ja": {
+        "kanji": "もう少し高くしよう",
+        "kana": "もうすこしたかくしよう",
+        "gloss": [
+          {
+            "t": "もう少し",
+            "r": "もうすこし",
+            "ko": "조금 더",
+            "pos": "adverb"
+          },
+          {
+            "t": "高く",
+            "r": "たかく",
+            "ko": "높게",
+            "pos": "adj",
+            "base": "高い",
+            "base_r": "たかい",
+            "base_ko": "높다",
+            "note": "〜く + する = ~하게 하다"
+          },
+          {
+            "t": "しよう",
+            "r": "しよう",
+            "ko": "하자",
+            "pos": "verb",
+            "base": "する",
+            "base_r": "する",
+            "base_ko": "하다",
+            "note": "〜(よ)う = 의지형 (~하자)"
+          }
+        ],
+        "sentence": {
+          "kanji": "もう少し高くしよう",
+          "kana": "もうすこしたかくしよう",
+          "ko": "조금 더 높게 하자.",
+          "gloss": [
+            {
+              "t": "もう少し",
+              "r": "もうすこし",
+              "ko": "조금 더",
+              "pos": "adverb"
+            },
+            {
+              "t": "高く",
+              "r": "たかく",
+              "ko": "높게",
+              "pos": "adj",
+              "base": "高い",
+              "base_r": "たかい",
+              "base_ko": "높다",
+              "note": "〜く + する = ~하게 하다"
+            },
+            {
+              "t": "しよう",
+              "r": "しよう",
+              "ko": "하자",
+              "pos": "verb",
+              "base": "する",
+              "base_r": "する",
+              "base_ko": "하다",
+              "note": "〜(よ)う = 의지형 (~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/build_dekita_kirei_da_ne",
+      "category": "event",
+      "icon": "minecraft:poppy",
+      "ko": "다 됐다! 예쁘네.",
+      "ja": {
+        "kanji": "できた！きれいだね",
+        "kana": "できたきれいだね",
+        "gloss": [
+          {
+            "t": "できた",
+            "r": "できた",
+            "ko": "다 됐다",
+            "pos": "verb",
+            "base": "できる",
+            "base_r": "できる",
+            "base_ko": "되다·완성되다",
+            "note": "〜た = 과거 (~했다)"
+          },
+          {
+            "t": "きれい",
+            "r": "きれい",
+            "ko": "예쁘다·깨끗하다",
+            "pos": "adj",
+            "note": "な형용사: 〜だ/〜な 로 활용"
+          },
+          {
+            "t": "だ",
+            "r": "だ",
+            "ko": "~이다",
+            "pos": "aux",
+            "note": "반말 단정 (~이다)"
+          },
+          {
+            "t": "ね",
+            "r": "ね",
+            "ko": "~네",
+            "pos": "particle",
+            "note": "감탄·공감의 종조사 (~네/~지)"
+          }
+        ],
+        "sentence": {
+          "kanji": "できた！きれいだね",
+          "kana": "できたきれいだね",
+          "ko": "다 됐다! 예쁘네.",
+          "gloss": [
+            {
+              "t": "できた",
+              "r": "できた",
+              "ko": "다 됐다",
+              "pos": "verb",
+              "base": "できる",
+              "base_r": "できる",
+              "base_ko": "되다·완성되다",
+              "note": "〜た = 과거 (~했다)"
+            },
+            {
+              "t": "きれい",
+              "r": "きれい",
+              "ko": "예쁘다·깨끗하다",
+              "pos": "adj",
+              "note": "な형용사: 〜だ/〜な 로 활용"
+            },
+            {
+              "t": "だ",
+              "r": "だ",
+              "ko": "~이다",
+              "pos": "aux",
+              "note": "반말 단정 (~이다)"
+            },
+            {
+              "t": "ね",
+              "r": "ね",
+              "ko": "~네",
+              "pos": "particle",
+              "note": "감탄·공감의 종조사 (~네/~지)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -14,7 +14,9 @@ public enum ChallengeKind {
     LUCKY("言霊の宝", "황금 챌린지", false),
     /** Villager trade discount challenge. */
     HAGGLE("村人との取引", "주민 흥정", false),
-    EVERYDAY("日常の一言", "생활 표현", false);
+    EVERYDAY("日常の一言", "생활 표현", false),
+    /** Companion conversation practice: answer the companion's line (a miss never costs anything). */
+    COMPANION("おしゃべり", "대화 연습", false);
 
     public final String titleJa;
     public final String titleKo;

@@ -75,6 +75,12 @@ public final class KotobaConfig {
     /** Render Japanese (headline, furigana, phrases) with the bundled Noto Sans JP font instead of the pixel font. */
     public boolean jpFont = true;
 
+    // --- companion (N1) ---
+    /** Show the companion ユキ who follows you (U settings "동료 표시"). */
+    public boolean companion = true;
+    /** Companion uses the slim (Alex-style) arm model. */
+    public boolean companionSlim = true;
+
     /** Applies a preset: thresholds, pitch weight and default time limit. */
     public void applyPreset(Strictness preset) {
         strictness = preset;
