@@ -144,6 +144,26 @@ class SrsAndStateTest {
     }
 
     @Test
+    void shopPointsTrackPassRewardsAndPersistSpending() {
+        PlayerKotobaState s = PlayerKotobaState.fromJson("{\"kotobaXp\":15}");
+        assertEquals(15, s.points());
+        assertTrue(s.spendPoints(15));
+        assertFalse(s.spendPoints(1));
+        assertFalse(s.spendPoints(-1));
+        assertEquals(0, s.points());
+        assertEquals(15, s.kotobaXp);
+
+        long earned = 0;
+        for (Tier tier : List.of(Tier.GOOD, Tier.PERFECT, Tier.PERFECT, Tier.PERFECT, Tier.FAIL, Tier.TIMEOUT, Tier.SKIPPED)) {
+            earned += s.apply("apple", tier, T0, 1.0, 2, true, true).kotobaXpGained();
+            assertEquals(earned, s.points());
+        }
+        PlayerKotobaState loaded = PlayerKotobaState.fromJson(s.toJson());
+        assertEquals(earned, loaded.points());
+        assertEquals(15 + earned, loaded.kotobaXp);
+    }
+
+    @Test
     void contextualPerfectBuffs() {
         assertTrue(names(RewardPlanner.perfectBuffs("food", 0)).containsAll(List.of("absorption", "saturation")));
         assertEquals(List.of("haste"), names(RewardPlanner.perfectBuffs("tool", 0)));

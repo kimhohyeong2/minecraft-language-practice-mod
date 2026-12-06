@@ -65,7 +65,7 @@ public final class KotobaPayloads {
     }
 
     /** C2S: graded result for the active challenge (graded client-side by the local speech sidecar). */
-    public record ChallengeResult(long id, String tier, float total, float pronunciation, float pitch, boolean phrase)
+    public record ChallengeResult(long id, String tier, float total, float pronunciation, float pitch, boolean phrase, String shown)
             implements CustomPacketPayload {
         public static final Type<ChallengeResult> TYPE = typeOf("challenge_result");
         public static final StreamCodec<ByteBuf, ChallengeResult> CODEC = StreamCodec.composite(
@@ -75,6 +75,7 @@ public final class KotobaPayloads {
                 ByteBufCodecs.FLOAT, ChallengeResult::pronunciation,
                 ByteBufCodecs.FLOAT, ChallengeResult::pitch,
                 ByteBufCodecs.BOOL, ChallengeResult::phrase,
+                ByteBufCodecs.STRING_UTF8, ChallengeResult::shown,
                 ChallengeResult::new);
 
         @Override

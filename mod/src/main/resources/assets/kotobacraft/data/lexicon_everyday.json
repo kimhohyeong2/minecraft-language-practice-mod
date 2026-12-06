@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "kotoba:phrase/itadakimasu",
+      "category": "event",
+      "icon": "minecraft:bread",
+      "ko": "잘 먹겠습니다.",
+      "ja": {
+        "kanji": "いただきます",
+        "kana": "いただきます",
+        "sentence": {
+          "kanji": "いただきます",
+          "kana": "いただきます",
+          "ko": "잘 먹겠습니다."
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/oishii",
+      "category": "event",
+      "icon": "minecraft:baked_potato",
+      "ko": "맛있다!",
+      "ja": {
+        "kanji": "おいしい！",
+        "kana": "おいしい",
+        "sentence": {
+          "kanji": "おいしい！",
+          "kana": "おいしい",
+          "ko": "맛있다!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/oyasuminasai",
+      "category": "event",
+      "icon": "minecraft:red_bed",
+      "ko": "안녕히 주무세요.",
+      "ja": {
+        "kanji": "おやすみなさい",
+        "kana": "おやすみなさい",
+        "sentence": {
+          "kanji": "おやすみなさい",
+          "kana": "おやすみなさい",
+          "ko": "안녕히 주무세요."
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/ohayou",
+      "category": "event",
+      "icon": "minecraft:sunflower",
+      "ko": "좋은 아침이에요.",
+      "ja": {
+        "kanji": "おはようございます",
+        "kana": "おはようございます",
+        "sentence": {
+          "kanji": "おはようございます",
+          "kana": "おはようございます",
+          "ko": "좋은 아침이에요."
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/itai",
+      "category": "event",
+      "icon": "minecraft:sweet_berries",
+      "ko": "아야!",
+      "ja": {
+        "kanji": "痛い！",
+        "kana": "いたい",
+        "sentence": {
+          "kanji": "痛い！",
+          "kana": "いたい",
+          "ko": "아야!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/kore_wo_kudasai",
+      "category": "event",
+      "icon": "minecraft:emerald",
+      "ko": "이거 주세요.",
+      "ja": {
+        "kanji": "これをください",
+        "kana": "これをください",
+        "sentence": {
+          "kanji": "これをください",
+          "kana": "これをください",
+          "ko": "이거 주세요."
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/ikura_desu_ka",
+      "category": "event",
+      "icon": "minecraft:emerald",
+      "ko": "얼마예요?",
+      "ja": {
+        "kanji": "いくらですか？",
+        "kana": "いくらですか",
+        "sentence": {
+          "kanji": "いくらですか？",
+          "kana": "いくらですか",
+          "ko": "얼마예요?"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/shimatta",
+      "category": "event",
+      "icon": "minecraft:recovery_compass",
+      "ko": "아차!",
+      "ja": {
+        "kanji": "しまった！",
+        "kana": "しまった",
+        "sentence": {
+          "kanji": "しまった！",
+          "kana": "しまった",
+          "ko": "아차!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/ame",
+      "category": "event",
+      "icon": "minecraft:water_bucket",
+      "ko": "비가 오기 시작했어.",
+      "ja": {
+        "kanji": "雨が降ってきた",
+        "kana": "あめがふってきた",
+        "sentence": {
+          "kanji": "雨が降ってきた",
+          "kana": "あめがふってきた",
+          "ko": "비가 오기 시작했어."
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/yoru",
+      "category": "event",
+      "icon": "minecraft:clock",
+      "ko": "밤이 됐어.",
+      "ja": {
+        "kanji": "夜になった",
+        "kana": "よるになった",
+        "sentence": {
+          "kanji": "夜になった",
+          "kana": "よるになった",
+          "ko": "밤이 됐어."
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/inu",
+      "category": "event",
+      "icon": "minecraft:bone",
+      "ko": "강아지다! 귀여워!",
+      "ja": {
+        "kanji": "犬だ！かわいい！",
+        "kana": "いぬだかわいい",
+        "sentence": {
+          "kanji": "犬だ！かわいい！",
+          "kana": "いぬだかわいい",
+          "ko": "강아지다! 귀여워!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/neko",
+      "category": "event",
+      "icon": "minecraft:cat_spawn_egg",
+      "ko": "고양이다!",
+      "ja": {
+        "kanji": "猫だ！",
+        "kana": "ねこだ",
+        "sentence": {
+          "kanji": "猫だ！",
+          "kana": "ねこだ",
+          "ko": "고양이다!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/ushi",
+      "category": "event",
+      "icon": "minecraft:cow_spawn_egg",
+      "ko": "소다!",
+      "ja": {
+        "kanji": "牛だ！",
+        "kana": "うしだ",
+        "sentence": {
+          "kanji": "牛だ！",
+          "kana": "うしだ",
+          "ko": "소다!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/buta",
+      "category": "event",
+      "icon": "minecraft:pig_spawn_egg",
+      "ko": "돼지다!",
+      "ja": {
+        "kanji": "豚だ！",
+        "kana": "ぶただ",
+        "sentence": {
+          "kanji": "豚だ！",
+          "kana": "ぶただ",
+          "ko": "돼지다!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/niwatori",
+      "category": "event",
+      "icon": "minecraft:chicken_spawn_egg",
+      "ko": "닭이다!",
+      "ja": {
+        "kanji": "鶏だ！",
+        "kana": "にわとりだ",
+        "sentence": {
+          "kanji": "鶏だ！",
+          "kana": "にわとりだ",
+          "ko": "닭이다!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/hitsuji",
+      "category": "event",
+      "icon": "minecraft:sheep_spawn_egg",
+      "ko": "양이다!",
+      "ja": {
+        "kanji": "羊だ！",
+        "kana": "ひつじだ",
+        "sentence": {
+          "kanji": "羊だ！",
+          "kana": "ひつじだ",
+          "ko": "양이다!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/yatta",
+      "category": "event",
+      "icon": "minecraft:experience_bottle",
+      "ko": "해냈어!",
+      "ja": {
+        "kanji": "やった！",
+        "kana": "やった",
+        "sentence": {
+          "kanji": "やった！",
+          "kana": "やった",
+          "ko": "해냈어!"
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/tadaima",
+      "category": "event",
+      "icon": "minecraft:oak_door",
+      "ko": "다녀왔어.",
+      "ja": {
+        "kanji": "ただいま",
+        "kana": "ただいま",
+        "sentence": {
+          "kanji": "ただいま",
+          "kana": "ただいま",
+          "ko": "다녀왔어."
+        }
+      }
+    }
+  ]
+}

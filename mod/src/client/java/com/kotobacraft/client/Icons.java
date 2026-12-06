@@ -15,6 +15,8 @@ public final class Icons {
         ItemStack s = stack(itemIdHint);
         if (!s.isEmpty()) return s;
         if (e == null) return new ItemStack(Items.BOOK);
+        s = stack(e.icon);
+        if (!s.isEmpty()) return s;
         s = stack(e.id);
         if (!s.isEmpty()) return s;
         if ("mob".equals(e.category)) {

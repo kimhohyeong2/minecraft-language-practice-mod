@@ -16,6 +16,8 @@ public final class PlayerKotobaState {
     public int combo;
     public int bestCombo;
     public long kotobaXp;
+    /** Old saves have spent zero points, so their earned XP is immediately available. */
+    private long spentPoints;
     public int consecutiveFails;
     /** 言葉の盾 charges (absorb one failure each). */
     public int shieldCharges;
@@ -24,6 +26,16 @@ public final class PlayerKotobaState {
     public long totalPasses;
     public long totalPerfects;
     public long totalFails;
+
+    public long points() {
+        return kotobaXp - spentPoints;
+    }
+
+    public boolean spendPoints(int price) {
+        if (price <= 0 || price > points()) return false;
+        spentPoints += price;
+        return true;
+    }
 
     public MasteryRecord record(String id) {
         return mastery.computeIfAbsent(id, k -> new MasteryRecord());

@@ -13,7 +13,8 @@ public enum ChallengeKind {
     /** Rare golden challenge from ore / chest / fishing. */
     LUCKY("言霊の宝", "황금 챌린지", false),
     /** Villager trade discount challenge. */
-    HAGGLE("村人との取引", "주민 흥정", false);
+    HAGGLE("村人との取引", "주민 흥정", false),
+    EVERYDAY("日常の一言", "생활 표현", false);
 
     public final String titleJa;
     public final String titleKo;

@@ -133,8 +133,20 @@ public final class KotobaServer {
                             + (WorldToggle.enabled() ? "켜짐" : "꺼짐") + "  (/kotoba on · /kotoba off)"), false);
                     return 1;
                 })));
+        ShopCommand.register(SESSIONS::get, (p, s) -> { save(s); sync(p, s); });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onJoin(handler.getPlayer()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> onLeave(handler.getPlayer()));
+        EverydayEvents.register(KotobaServer::participates, (p, id) -> {
+            PlayerSession s = SESSIONS.get(p.getUUID());
+            if (s == null || s.queue.active() != null || s.queue.waitingCount() != 0 || !KotobaCraft.lexicon().contains(id)) return false;
+            long now = System.currentTimeMillis();
+            var record = s.state.record(id);
+            if (now - record.lastSeenMs < 600_000L) return false;
+            offer(s, ChallengeKind.EVERYDAY, id, null, 0, -1, false);
+            startNext(p, s, now);
+            record.lastSeenMs = now;
+            return true;
+        });
         ServerTickEvents.END_SERVER_TICK.register(KotobaServer::tick);
 
         ServerPlayNetworking.registerGlobalReceiver(ChallengeResult.TYPE, (payload, ctx) -> onResult(ctx.player(), payload));
@@ -213,7 +225,7 @@ public final class KotobaServer {
             if (s == null) continue;
             if (!on) {
                 Challenge active = s.queue.active();
-                if (active != null) resolve(p, s, active, Tier.SKIPPED, false);
+                if (active != null) resolve(p, s, active, Tier.SKIPPED, false, "");
                 s.queue.clear();
             }
             s.lastCounts = ItemUtil.countAll(p.getInventory());
@@ -288,7 +300,7 @@ public final class KotobaServer {
             if (tickCount % 5 == 0) scanHeld(p, s, now);
             if (tickCount % 20 == 0) scanMobs(p, s, now);
             Challenge active = s.queue.active();
-            if (active != null && now > active.deadlineMs + GRACE_MS) resolve(p, s, active, Tier.TIMEOUT, likelyPhrase(s, active));
+            if (active != null && now > active.deadlineMs + GRACE_MS) resolve(p, s, active, Tier.TIMEOUT, likelyPhrase(s, active), "");
             if (s.queue.active() == null) startNext(p, s, now);
         }
     }
@@ -448,20 +460,21 @@ public final class KotobaServer {
         } catch (IllegalArgumentException e) {
             tier = Tier.FAIL;
         }
-        resolve(p, s, active, tier, payload.phrase());
+        resolve(p, s, active, tier, payload.phrase(), payload.shown());
     }
 
     /** Server-side guess of whether the client asked for the sentence (used when no result arrives, i.e. timeout). */
     private static boolean likelyPhrase(PlayerSession s, Challenge c) {
         LexiconEntry e = KotobaCraft.lexicon().get(c.targetId);
-        if (e == null || !e.hasJa() || e.ja.sentence == null || e.ja.sentence.kana == null || e.ja.sentence.kana.isBlank()) return false;
-        if (c.kind == ChallengeKind.SHOUT || c.kind == ChallengeKind.LUCKY || c.kind == ChallengeKind.HAGGLE) return true;
+        if (e == null || !e.hasJa() || e.ja.phraseChoices().isEmpty()) return false;
+        if (c.kind == ChallengeKind.SHOUT || c.kind == ChallengeKind.LUCKY || c.kind == ChallengeKind.HAGGLE
+                || "event".equals(e.category)) return true;
         var lm = s.settings.effectiveLearningMode();
         return lm == com.kotobacraft.core.config.Options.LearningMode.PHRASE
                 || (lm == com.kotobacraft.core.config.Options.LearningMode.AUTO_PHRASE && s.state.level(c.targetId) >= s.settings.autoPhraseMinLevel);
     }
 
-    private static void resolve(ServerPlayer p, PlayerSession s, Challenge c, Tier tier, boolean phrase) {
+    private static void resolve(ServerPlayer p, PlayerSession s, Challenge c, Tier tier, boolean phrase, String shown) {
         s.queue.complete(c.id);
         long now = System.currentTimeMillis();
         KotobaConfig cfg = s.settings;
@@ -524,7 +537,7 @@ public final class KotobaServer {
             if (o.applyDebuff()) GameEffects.apply(p, RewardPlanner.failDebuff(s.state.consecutiveFails));
         }
         if (tier == Tier.FAIL || tier == Tier.TIMEOUT) {
-            Component answer = Msg.answer(entry, phrase);
+            Component answer = Msg.answer(entry, phrase, shown);
             if (answer != null) p.sendSystemMessage(answer);
         }
         s.lastCounts = ItemUtil.countAll(p.getInventory());

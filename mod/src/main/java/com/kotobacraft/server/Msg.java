@@ -54,8 +54,10 @@ final class Msg {
     }
 
     /** "정답: 林檎 (りんご) — 사과" line shown after a failed/timed-out challenge; null if nothing to show. */
-    static Component answer(com.kotobacraft.core.lexicon.LexiconEntry e, boolean phrase) {
-        String text = answerText(e, phrase);
+    static Component answer(com.kotobacraft.core.lexicon.LexiconEntry e, boolean phrase, String shown) {
+        String text = ChatFormatting.stripFormatting(shown);
+        if (text.isBlank()) text = answerText(e, phrase);
+        else if (text.codePointCount(0, text.length()) > 160) text = text.substring(0, text.offsetByCodePoints(0, 160));
         if (text == null) return null;
         return Component.literal("정답: ").withStyle(ChatFormatting.YELLOW)
                 .append(Component.literal(text).withStyle(ChatFormatting.WHITE));
@@ -68,6 +70,9 @@ final class Msg {
         String ko = e.ko;
         if (e.hasJa()) {
             var js = e.ja.sentence;
+            if (phrase && (js == null || js.kana == null || js.kana.isBlank())) {
+                js = e.ja.phraseChoices().stream().findFirst().orElse(null);
+            }
             if (phrase && js != null && js.kana != null && !js.kana.isBlank()) {
                 String head = js.kanji != null && !js.kanji.isBlank() ? js.kanji : js.kana;
                 sb.append(head);

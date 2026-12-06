@@ -87,7 +87,7 @@ public final class ChallengeController {
         ChallengeKind kind = ChallengeKind.fromName(p.kind());
         LexiconEntry entry = KotobaCraft.lexicon().get(p.targetId());
         if (entry == null) {
-            send(p.id(), Tier.SKIPPED, null, false);
+            send(p.id(), Tier.SKIPPED, null, null);
             return;
         }
         double roll = new Random(p.id() * 31 + p.targetId().hashCode()).nextDouble();
@@ -132,16 +132,17 @@ public final class ChallengeController {
             beginAttempt(a);
             return;
         }
-        send(a.id, tier, r, a.prompt.isPhrase());
+        send(a.id, tier, r, a.prompt);
         a.submitted = true;
     }
 
-    private static void send(long id, Tier tier, EvaluateResponse r, boolean phrase) {
+    private static void send(long id, Tier tier, EvaluateResponse r, ChallengePrompt prompt) {
         if (!ClientPlayNetworking.canSend(KotobaPayloads.ChallengeResult.TYPE)) return;
         ClientPlayNetworking.send(new KotobaPayloads.ChallengeResult(id, tier.name(),
                 r == null ? 0f : (float) r.totalScore,
                 r == null ? 0f : (float) r.pronunciationScore,
-                r == null ? 0f : (float) r.pitchScore, phrase));
+                r == null ? 0f : (float) r.pitchScore, prompt != null && prompt.isPhrase(),
+                prompt == null ? "" : prompt.answerText()));
     }
 
     public static void onEnd(KotobaPayloads.ChallengeEnd p) {
@@ -187,7 +188,7 @@ public final class ChallengeController {
         boolean evaluating = a.attempt != null && a.attempt.phase() == VoiceAttempt.Phase.EVALUATING;
         if (!a.submitted && now > a.deadlineMs && (!evaluating || now > a.deadlineMs + EVAL_GRACE_MS)) {
             if (a.attempt != null) a.attempt.cancel();
-            send(a.id, Tier.TIMEOUT, a.lastEval, a.prompt.isPhrase());
+            send(a.id, Tier.TIMEOUT, a.lastEval, a.prompt);
             a.submitted = true;
         }
         // Safety: the server never answered (e.g. disconnected) – drop the card.

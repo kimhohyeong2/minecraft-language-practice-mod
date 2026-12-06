@@ -7,6 +7,7 @@ import java.util.List;
 public final class LexiconEntry {
     public String id;
     public String category;
+    public String icon;
     public String ko;
     public Ja ja;
     public En en;
@@ -20,7 +21,17 @@ public final class LexiconEntry {
         public List<String> contour = new ArrayList<>();
         public List<String> aliases = new ArrayList<>();
         public List<String> carrierPhrases = new ArrayList<>();
+        public List<JaSentence> sentences = new ArrayList<>();
         public JaSentence sentence;
+
+        public List<JaSentence> phraseChoices() {
+            List<JaSentence> choices = new ArrayList<>();
+            for (JaSentence s : sentences) {
+                if (s != null && s.kana != null && !s.kana.isBlank()) choices.add(s);
+            }
+            if (sentence != null && sentence.kana != null && !sentence.kana.isBlank()) choices.add(sentence);
+            return choices;
+        }
     }
 
     public static final class JaSentence {
@@ -73,9 +84,10 @@ public final class LexiconEntry {
             if (ja.aliases == null) ja.aliases = new ArrayList<>();
             if (ja.carrierPhrases == null) ja.carrierPhrases = new ArrayList<>();
             if (ja.display == null) ja.display = ja.kana;
-            if (ja.sentence != null) {
-                if (ja.sentence.morae == null) ja.sentence.morae = new ArrayList<>();
-                if (ja.sentence.contour == null) ja.sentence.contour = new ArrayList<>();
+            if (ja.sentences == null) ja.sentences = new ArrayList<>();
+            for (JaSentence s : ja.phraseChoices()) {
+                if (s.morae == null) s.morae = new ArrayList<>();
+                if (s.contour == null) s.contour = new ArrayList<>();
             }
         }
         if (en != null && en.stressSyllables == null) en.stressSyllables = new ArrayList<>();

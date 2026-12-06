@@ -58,6 +58,8 @@ public class KotobaCraft implements ModInitializer {
     /** Embedded seed + {@code config/kotobacraft/lexicon_ja_en.json} + configured external project lexicon. */
     public static Lexicon reloadLexicon() {
         List<Path> ext = new ArrayList<>();
+        FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow()
+                .findPath("assets/kotobacraft/data/lexicon_everyday.json").ifPresent(ext::add);
         ext.add(FabricLoader.getInstance().getConfigDir().resolve("kotobacraft").resolve("lexicon_ja_en.json"));
         String prop = System.getProperty("kotobacraft.lexicon");
         if (config.externalLexiconPath != null && !config.externalLexiconPath.isBlank()) ext.add(Path.of(config.externalLexiconPath));

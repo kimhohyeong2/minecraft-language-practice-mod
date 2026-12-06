@@ -8,8 +8,10 @@ import com.kotobacraft.KotobaCraft;
 import com.kotobacraft.client.voice.SpeechService;
 import com.kotobacraft.core.Json;
 import com.kotobacraft.core.lexicon.LexiconEntry;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -164,14 +166,35 @@ public final class AutoLexicon {
         j.contour = r.has("contour") ? strings(r.getAsJsonArray("contour")) : new ArrayList<>();
         j.aliases = new ArrayList<>(List.of(jaName, kana));
         j.carrierPhrases = new ArrayList<>(List.of(kana + "です"));
-        LexiconEntry.JaSentence s = new LexiconEntry.JaSentence();
-        s.kanji = jaName + "を手に入れた";
-        s.kana = kana + "をてにいれた";
-        s.morae = new ArrayList<>(j.morae);
-        s.morae.addAll(List.of("を", "て", "に", "い", "れ", "た"));
-        s.contour = new ArrayList<>();
-        s.ko = e.ko.isBlank() ? "" : e.ko + objectParticle(e.ko) + " 손에 넣었다";
-        j.sentence = s;
+        String obj = particle(e.ko, "을", "를");
+        String subj = particle(e.ko, "이", "가");
+        String topic = particle(e.ko, "은", "는");
+        var holder = item.builtInRegistryHolder();
+        if (item.components().has(DataComponents.FOOD)) {
+            addSentence(j, "を食べる", "をたべる", obj, "먹는다");
+            addSentence(j, "が食べたい", "がたべたい", obj, "먹고 싶다");
+            addSentence(j, "をください", "をください", obj, "주세요");
+            addSentence(j, "はおいしい", "はおいしい", topic, "맛있다");
+        } else if (holder.is(ConventionalItemTags.TOOLS) || holder.is(ConventionalItemTags.ARMORS)) {
+            addSentence(j, "を使う", "をつかう", obj, "쓴다");
+            addSentence(j, "を作ろう", "をつくろう", obj, "만들자");
+            addSentence(j, "が壊れた", "がこわれた", subj, "망가졌다");
+            addSentence(j, "を貸して", "をかして", obj, "빌려줘");
+        } else if (item instanceof BlockItem || holder.is(ConventionalItemTags.INGOTS)
+                || holder.is(ConventionalItemTags.GEMS) || holder.is(ConventionalItemTags.NUGGETS)
+                || holder.is(ConventionalItemTags.RAW_MATERIALS) || holder.is(ConventionalItemTags.DUSTS)
+                || holder.is(ConventionalItemTags.RODS)) {
+            addSentence(j, "を置く", "をおく", obj, "놓는다");
+            addSentence(j, "を集める", "をあつめる", obj, "모은다");
+            addSentence(j, "が足りない", "がたりない", subj, "부족하다");
+            addSentence(j, "はどこ？", "はどこ", topic, "어디 있어?");
+        } else {
+            addSentence(j, "を手に入れた", "をてにいれた", obj, "손에 넣었다");
+            addSentence(j, "がほしい", "がほしい", obj, "갖고 싶다");
+            addSentence(j, "を見せて", "をみせて", obj, "보여줘");
+            addSentence(j, "はどこにある？", "はどこにある", topic, "어디에 있어?");
+        }
+        j.sentence = j.sentences.removeFirst(); // Also expose a phrase to legacy consumers.
         e.ja = j;
         if (enName != null && !enName.isBlank()) {
             LexiconEntry.En en = new LexiconEntry.En();
@@ -179,18 +202,28 @@ public final class AutoLexicon {
             en.stressSyllables = new ArrayList<>();
             LexiconEntry.EnSentence es = new LexiconEntry.EnSentence();
             es.text = "I got " + en.word;
-            es.ko = s.ko;
+            es.ko = obj.isEmpty() ? "" : obj + " 손에 넣었다";
             en.sentence = es;
             e.en = en;
         }
         return e;
     }
 
-    /** 을/를 depending on whether the last Hangul syllable has a final consonant. */
-    static String objectParticle(String word) {
+    private static void addSentence(LexiconEntry.Ja j, String kanji, String kana, String koNoun, String koEnding) {
+        var s = new LexiconEntry.JaSentence();
+        s.kanji = j.kanji + kanji;
+        s.kana = j.kana + kana;
+        s.ko = koNoun.isEmpty() ? "" : koNoun + " " + koEnding;
+        s.morae.addAll(j.morae);
+        s.morae.addAll(morae(kana));
+        j.sentences.add(s);
+    }
+
+    private static String particle(String word, String consonant, String vowel) {
+        if (word.isBlank()) return "";
         char last = word.charAt(word.length() - 1);
-        if (last < 0xAC00 || last > 0xD7A3) return "을(를)";
-        return (last - 0xAC00) % 28 == 0 ? "를" : "을";
+        if (last < 0xAC00 || last > 0xD7A3) return word + consonant + "(" + vowel + ")";
+        return word + ((last - 0xAC00) % 28 == 0 ? vowel : consonant);
     }
 
     private static List<String> strings(JsonArray a) {

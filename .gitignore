@@ -19,3 +19,4 @@ dist/
 .idea/
 *.iml
 .vscode/
+mod/versions/*/logs/

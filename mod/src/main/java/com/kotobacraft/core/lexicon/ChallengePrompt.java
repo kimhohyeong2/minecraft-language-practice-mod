@@ -36,6 +36,14 @@ public record ChallengePrompt(
         return "phrase".equals(mode);
     }
 
+    public String answerText() {
+        String text = headline;
+        if (isJapanese() && furigana != null && !furigana.isBlank() && !furigana.equals(headline)) {
+            text += " (" + furigana + ")";
+        }
+        return meaningKo == null || meaningKo.isBlank() ? text : text + " — " + meaningKo;
+    }
+
     /** Index (0-based) of the mora after which pitch drops (the accent kernel ┐), or -1 if none. */
     public int dropAfterIndex() {
         for (int i = 0; i + 1 < contour.size(); i++) {

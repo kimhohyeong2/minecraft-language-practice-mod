@@ -7,8 +7,10 @@ import com.kotobacraft.core.config.Options.LearningMode;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Chooses language (JA/EN mix) and word vs. short-phrase form for a challenge. Deterministic given {@code roll}. */
+/** Chooses language and form from the roll, mastery, and recent Japanese phrase history. */
 public final class PromptBuilder {
+    private static final List<String> recentTemplates = new ArrayList<>(6);
+
     private PromptBuilder() {}
 
     /**
@@ -26,14 +28,43 @@ public final class PromptBuilder {
         boolean wantPhrase = eventPhrase
                 || lm == LearningMode.PHRASE
                 || (lm == LearningMode.AUTO_PHRASE && masteryLevel >= cfg.autoPhraseMinLevel);
-        return ja ? japanese(e, wantPhrase) : english(e, wantPhrase);
+        if (!ja) return english(e, wantPhrase);
+        double phraseRoll = e.hasEn() ? roll / cfg.languageMix.japaneseRatio : roll;
+        return japanese(e, wantPhrase ? chooseSentence(e.ja, phraseRoll) : null);
     }
 
-    /** Word-form Japanese prompt (used by the Kotoba Book). */
+    /** Stable preview for the Kotoba Book. */
     public static ChallengePrompt japanese(LexiconEntry e, boolean phrase) {
+        List<LexiconEntry.JaSentence> choices = phrase ? e.ja.phraseChoices() : List.of();
+        return japanese(e, choices.isEmpty() ? null : choices.getFirst());
+    }
+
+    private static synchronized LexiconEntry.JaSentence chooseSentence(LexiconEntry.Ja j, double roll) {
+        var choices = j.phraseChoices();
+        if (choices.isEmpty()) return null;
+        int start = Math.clamp((int) (roll * choices.size()), 0, choices.size() - 1);
+        int oldest = -1;
+        String chosenKey = null;
+        LexiconEntry.JaSentence chosen = null;
+        for (int i = 0; i < choices.size(); i++) {
+            var s = choices.get((start + i) % choices.size());
+            String key = s.kana.startsWith(j.kana) ? "〜" + s.kana.substring(j.kana.length()) : s.kana;
+            int age = recentTemplates.indexOf(key); // Newest first; -1 means unseen.
+            if (age < 0 || age > oldest) {
+                chosen = s;
+                chosenKey = key;
+                oldest = age;
+                if (age < 0) break;
+            }
+        }
+        if (recentTemplates.size() == 6) recentTemplates.removeLast();
+        recentTemplates.addFirst(chosenKey);
+        return chosen;
+    }
+
+    private static ChallengePrompt japanese(LexiconEntry e, LexiconEntry.JaSentence s) {
         LexiconEntry.Ja j = e.ja;
-        if (phrase && j.sentence != null && j.sentence.kana != null && !j.sentence.kana.isBlank()) {
-            LexiconEntry.JaSentence s = j.sentence;
+        if (s != null) {
             String headline = s.kanji != null ? s.kanji : s.kana;
             return new ChallengePrompt(e.id, e.category, "ja", "phrase", headline,
                     differs(headline, s.kana) ? s.kana : null,
