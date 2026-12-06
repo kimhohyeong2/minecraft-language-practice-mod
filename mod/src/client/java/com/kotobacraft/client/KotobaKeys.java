@@ -16,6 +16,8 @@ public final class KotobaKeys {
     public static KeyMapping TALK;
     public static KeyMapping BOOK;
     public static KeyMapping SETTINGS;
+    /** 言霊 상점. O is unused in vanilla and differs from Y/J/U above. */
+    public static KeyMapping SHOP;
 
     private KotobaKeys() {}
 
@@ -24,6 +26,7 @@ public final class KotobaKeys {
         TALK = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.kotobacraft.talk", InputConstants.UNKNOWN.getValue(), CATEGORY));
         BOOK = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.kotobacraft.book", InputConstants.KEY_J, CATEGORY));
         SETTINGS = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.kotobacraft.settings", InputConstants.KEY_U, CATEGORY));
+        SHOP = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.kotobacraft.shop", InputConstants.KEY_O, CATEGORY));
     }
 
     /** Push-to-talk is optional (hands-free VAD is the default), so it ships unbound to avoid clashing with other mods. */

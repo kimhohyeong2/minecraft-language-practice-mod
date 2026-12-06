@@ -148,6 +148,16 @@ public final class KotobaServer {
             return true;
         });
         ServerTickEvents.END_SERVER_TICK.register(KotobaServer::tick);
+        VerbReview.register(KotobaServer::participates,
+                p -> { PlayerSession s = SESSIONS.get(p.getUUID()); return s == null ? null : s.state; },
+                p -> { PlayerSession s = SESSIONS.get(p.getUUID()); return s == null || s.queue.active() != null || s.queue.waitingCount() != 0; },
+                (p, id) -> {
+                    PlayerSession s = SESSIONS.get(p.getUUID());
+                    if (s == null || !KotobaCraft.lexicon().contains(id)) return false;
+                    offer(s, ChallengeKind.EVERYDAY, id, null, 0, -1, false);
+                    startNext(p, s, System.currentTimeMillis());
+                    return true;
+                });
 
         ServerPlayNetworking.registerGlobalReceiver(ChallengeResult.TYPE, (payload, ctx) -> onResult(ctx.player(), payload));
         ServerPlayNetworking.registerGlobalReceiver(ClientSettings.TYPE, (payload, ctx) -> {
@@ -480,7 +490,9 @@ public final class KotobaServer {
         KotobaConfig cfg = s.settings;
         LexiconEntry entry = KotobaCraft.lexicon().get(c.targetId);
         String category = entry != null ? entry.category : "item";
-        boolean tracksMastery = c.kind.itemBound || c.kind == ChallengeKind.SHOUT;
+        boolean tracksMastery = c.kind.itemBound || c.kind == ChallengeKind.SHOUT
+                || com.kotobacraft.core.lexicon.WordCards.isCard(c.targetId);
+        if (tier != Tier.SKIPPED) VerbReview.noteShown(s.state, entry, phrase, shown, now);
         // Event challenges (lucky/haggle/shout) never cost items; a failed sealed item simply stays sealed.
         ResultOutcome o = s.state.apply(c.targetId, tier, now, cfg.cooldownScale, cfg.consecutiveFailsForDebuff, tracksMastery, phrase);
         if (o.oldLevel() < SrsMath.MAX_LEVEL && o.newLevel() == SrsMath.MAX_LEVEL) {
@@ -544,6 +556,7 @@ public final class KotobaServer {
         ServerPlayNetworking.send(p, new ChallengeEnd(c.id, tier.name(), o.combo(), o.kotobaXpGained(), o.feverLevel(),
                 s.state.shieldCharges, itemLost, o.shieldUsed(), message));
         sync(p, s);
+        if (tier.passed() && o.kotobaXpGained() > 0) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket(Component.literal("[言霊] +" + o.kotobaXpGained() + " 포인트 · 잔액 " + s.state.points() + " (O키: 상점)").withStyle(net.minecraft.ChatFormatting.GOLD)));
         save(s);
     }
 

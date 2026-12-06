@@ -1,0 +1,1660 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "kotoba:phrase/zombie_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:rotten_flesh",
+      "ko": "좀비를 물리쳤다!",
+      "ja": {
+        "kanji": "ゾンビを倒した！",
+        "kana": "ぞんびをたおした",
+        "gloss": [
+          {
+            "t": "ゾンビ",
+            "r": "ぞんび",
+            "ko": "좀비",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "ゾンビを倒した！",
+          "kana": "ぞんびをたおした",
+          "ko": "좀비를 물리쳤다!",
+          "gloss": [
+            {
+              "t": "ゾンビ",
+              "r": "ぞんび",
+              "ko": "좀비",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/skeleton_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:bone",
+      "ko": "스켈레톤을 물리쳤다!",
+      "ja": {
+        "kanji": "スケルトンを倒した！",
+        "kana": "すけるとんをたおした",
+        "gloss": [
+          {
+            "t": "スケルトン",
+            "r": "すけるとん",
+            "ko": "스켈레톤",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "スケルトンを倒した！",
+          "kana": "すけるとんをたおした",
+          "ko": "스켈레톤을 물리쳤다!",
+          "gloss": [
+            {
+              "t": "スケルトン",
+              "r": "すけるとん",
+              "ko": "스켈레톤",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/creeper_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:gunpowder",
+      "ko": "크리퍼를 물리쳤다!",
+      "ja": {
+        "kanji": "クリーパーを倒した！",
+        "kana": "くりーぱーをたおした",
+        "gloss": [
+          {
+            "t": "クリーパー",
+            "r": "くりーぱー",
+            "ko": "크리퍼",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "クリーパーを倒した！",
+          "kana": "くりーぱーをたおした",
+          "ko": "크리퍼를 물리쳤다!",
+          "gloss": [
+            {
+              "t": "クリーパー",
+              "r": "くりーぱー",
+              "ko": "크리퍼",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/kumo_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:string",
+      "ko": "거미를 물리쳤다!",
+      "ja": {
+        "kanji": "クモを倒した！",
+        "kana": "くもをたおした",
+        "gloss": [
+          {
+            "t": "クモ",
+            "r": "くも",
+            "ko": "거미",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "クモを倒した！",
+          "kana": "くもをたおした",
+          "ko": "거미를 물리쳤다!",
+          "gloss": [
+            {
+              "t": "クモ",
+              "r": "くも",
+              "ko": "거미",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/enderman_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:ender_pearl",
+      "ko": "엔더맨을 물리쳤다!",
+      "ja": {
+        "kanji": "エンダーマンを倒した！",
+        "kana": "えんだーまんをたおした",
+        "gloss": [
+          {
+            "t": "エンダーマン",
+            "r": "えんだーまん",
+            "ko": "엔더맨",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "エンダーマンを倒した！",
+          "kana": "えんだーまんをたおした",
+          "ko": "엔더맨을 물리쳤다!",
+          "gloss": [
+            {
+              "t": "エンダーマン",
+              "r": "えんだーまん",
+              "ko": "엔더맨",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/slime_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:slime_ball",
+      "ko": "슬라임을 물리쳤다!",
+      "ja": {
+        "kanji": "スライムを倒した！",
+        "kana": "すらいむをたおした",
+        "gloss": [
+          {
+            "t": "スライム",
+            "r": "すらいむ",
+            "ko": "슬라임",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "スライムを倒した！",
+          "kana": "すらいむをたおした",
+          "ko": "슬라임을 물리쳤다!",
+          "gloss": [
+            {
+              "t": "スライム",
+              "r": "すらいむ",
+              "ko": "슬라임",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/witch_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:glass_bottle",
+      "ko": "마녀를 물리쳤다!",
+      "ja": {
+        "kanji": "ウィッチを倒した！",
+        "kana": "うぃっちをたおした",
+        "gloss": [
+          {
+            "t": "ウィッチ",
+            "r": "うぃっち",
+            "ko": "마녀",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "ウィッチを倒した！",
+          "kana": "うぃっちをたおした",
+          "ko": "마녀를 물리쳤다!",
+          "gloss": [
+            {
+              "t": "ウィッチ",
+              "r": "うぃっち",
+              "ko": "마녀",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/blaze_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:blaze_rod",
+      "ko": "블레이즈를 물리쳤다!",
+      "ja": {
+        "kanji": "ブレイズを倒した！",
+        "kana": "ぶれいずをたおした",
+        "gloss": [
+          {
+            "t": "ブレイズ",
+            "r": "ぶれいず",
+            "ko": "블레이즈",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "ブレイズを倒した！",
+          "kana": "ぶれいずをたおした",
+          "ko": "블레이즈를 물리쳤다!",
+          "gloss": [
+            {
+              "t": "ブレイズ",
+              "r": "ぶれいず",
+              "ko": "블레이즈",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/piglin_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:gold_nugget",
+      "ko": "피글린을 물리쳤다!",
+      "ja": {
+        "kanji": "ピグリンを倒した！",
+        "kana": "ぴぐりんをたおした",
+        "gloss": [
+          {
+            "t": "ピグリン",
+            "r": "ぴぐりん",
+            "ko": "피글린",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "ピグリンを倒した！",
+          "kana": "ぴぐりんをたおした",
+          "ko": "피글린을 물리쳤다!",
+          "gloss": [
+            {
+              "t": "ピグリン",
+              "r": "ぴぐりん",
+              "ko": "피글린",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/drowned_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:trident",
+      "ko": "드라운드를 물리쳤다!",
+      "ja": {
+        "kanji": "ドラウンドを倒した！",
+        "kana": "どらうんどをたおした",
+        "gloss": [
+          {
+            "t": "ドラウンド",
+            "r": "どらうんど",
+            "ko": "드라운드",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "ドラウンドを倒した！",
+          "kana": "どらうんどをたおした",
+          "ko": "드라운드를 물리쳤다!",
+          "gloss": [
+            {
+              "t": "ドラウンド",
+              "r": "どらうんど",
+              "ko": "드라운드",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/phantom_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:phantom_membrane",
+      "ko": "팬텀을 물리쳤다!",
+      "ja": {
+        "kanji": "ファントムを倒した！",
+        "kana": "ふぁんとむをたおした",
+        "gloss": [
+          {
+            "t": "ファントム",
+            "r": "ふぁんとむ",
+            "ko": "팬텀",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "ファントムを倒した！",
+          "kana": "ふぁんとむをたおした",
+          "ko": "팬텀을 물리쳤다!",
+          "gloss": [
+            {
+              "t": "ファントム",
+              "r": "ふぁんとむ",
+              "ko": "팬텀",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/dragon_wo_taoshita",
+      "category": "event",
+      "icon": "minecraft:dragon_egg",
+      "ko": "드래곤을 물리쳤다! 해냈다!",
+      "ja": {
+        "kanji": "ドラゴンを倒した！やったー！",
+        "kana": "どらごんをたおしたやったー",
+        "gloss": [
+          {
+            "t": "ドラゴン",
+            "r": "どらごん",
+            "ko": "드래곤",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "倒した",
+            "r": "たおした",
+            "ko": "쓰러뜨렸다",
+            "pos": "verb",
+            "base": "倒す",
+            "base_r": "たおす",
+            "base_ko": "쓰러뜨리다",
+            "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+          },
+          {
+            "t": "やったー",
+            "r": "やったー",
+            "ko": "해냈다!",
+            "pos": "interj",
+            "note": "やった(해냈다)를 길게 늘인 감탄"
+          }
+        ],
+        "sentence": {
+          "kanji": "ドラゴンを倒した！やったー！",
+          "kana": "どらごんをたおしたやったー",
+          "ko": "드래곤을 물리쳤다! 해냈다!",
+          "gloss": [
+            {
+              "t": "ドラゴン",
+              "r": "どらごん",
+              "ko": "드래곤",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "倒した",
+              "r": "たおした",
+              "ko": "쓰러뜨렸다",
+              "pos": "verb",
+              "base": "倒す",
+              "base_r": "たおす",
+              "base_ko": "쓰러뜨리다",
+              "note": "~た: 과거형. 게임에서 '물리쳤다'는 뜻으로 자주 씀"
+            },
+            {
+              "t": "やったー",
+              "r": "やったー",
+              "ko": "해냈다!",
+              "pos": "interj",
+              "note": "やった(해냈다)를 길게 늘인 감탄"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/yattsuketa",
+      "category": "event",
+      "icon": "minecraft:iron_sword",
+      "ko": "해치웠다!",
+      "ja": {
+        "kanji": "やっつけた！",
+        "kana": "やっつけた",
+        "gloss": [
+          {
+            "t": "やっつけた",
+            "r": "やっつけた",
+            "ko": "해치웠다",
+            "pos": "verb",
+            "base": "やっつける",
+            "base_r": "やっつける",
+            "base_ko": "해치우다",
+            "note": "~た: 과거형. 적을 이겼을 때"
+          }
+        ],
+        "sentence": {
+          "kanji": "やっつけた！",
+          "kana": "やっつけた",
+          "ko": "해치웠다!",
+          "gloss": [
+            {
+              "t": "やっつけた",
+              "r": "やっつけた",
+              "ko": "해치웠다",
+              "pos": "verb",
+              "base": "やっつける",
+              "base_r": "やっつける",
+              "base_ko": "해치우다",
+              "note": "~た: 과거형. 적을 이겼을 때"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/zombie_ni_yarareta",
+      "category": "event",
+      "icon": "minecraft:rotten_flesh",
+      "ko": "좀비한테 당했다…",
+      "ja": {
+        "kanji": "ゾンビにやられた…",
+        "kana": "ぞんびにやられた",
+        "gloss": [
+          {
+            "t": "ゾンビ",
+            "r": "ぞんび",
+            "ko": "좀비",
+            "pos": "noun"
+          },
+          {
+            "t": "に",
+            "r": "に",
+            "ko": "~에게",
+            "pos": "particle",
+            "note": "수동형에서 행위자(~에게)를 나타냄"
+          },
+          {
+            "t": "やられた",
+            "r": "やられた",
+            "ko": "당했다",
+            "pos": "verb",
+            "base": "やられる",
+            "base_r": "やられる",
+            "base_ko": "당하다",
+            "note": "やる의 수동형 + た(과거). 졌을 때 쓰는 말"
+          }
+        ],
+        "sentence": {
+          "kanji": "ゾンビにやられた…",
+          "kana": "ぞんびにやられた",
+          "ko": "좀비한테 당했다…",
+          "gloss": [
+            {
+              "t": "ゾンビ",
+              "r": "ぞんび",
+              "ko": "좀비",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에게",
+              "pos": "particle",
+              "note": "수동형에서 행위자(~에게)를 나타냄"
+            },
+            {
+              "t": "やられた",
+              "r": "やられた",
+              "ko": "당했다",
+              "pos": "verb",
+              "base": "やられる",
+              "base_r": "やられる",
+              "base_ko": "당하다",
+              "note": "やる의 수동형 + た(과거). 졌을 때 쓰는 말"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/skeleton_ni_yarareta",
+      "category": "event",
+      "icon": "minecraft:bone",
+      "ko": "스켈레톤한테 당했다…",
+      "ja": {
+        "kanji": "スケルトンにやられた…",
+        "kana": "すけるとんにやられた",
+        "gloss": [
+          {
+            "t": "スケルトン",
+            "r": "すけるとん",
+            "ko": "스켈레톤",
+            "pos": "noun"
+          },
+          {
+            "t": "に",
+            "r": "に",
+            "ko": "~에게",
+            "pos": "particle",
+            "note": "수동형에서 행위자(~에게)를 나타냄"
+          },
+          {
+            "t": "やられた",
+            "r": "やられた",
+            "ko": "당했다",
+            "pos": "verb",
+            "base": "やられる",
+            "base_r": "やられる",
+            "base_ko": "당하다",
+            "note": "やる의 수동형 + た(과거). 졌을 때 쓰는 말"
+          }
+        ],
+        "sentence": {
+          "kanji": "スケルトンにやられた…",
+          "kana": "すけるとんにやられた",
+          "ko": "스켈레톤한테 당했다…",
+          "gloss": [
+            {
+              "t": "スケルトン",
+              "r": "すけるとん",
+              "ko": "스켈레톤",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에게",
+              "pos": "particle",
+              "note": "수동형에서 행위자(~에게)를 나타냄"
+            },
+            {
+              "t": "やられた",
+              "r": "やられた",
+              "ko": "당했다",
+              "pos": "verb",
+              "base": "やられる",
+              "base_r": "やられる",
+              "base_ko": "당하다",
+              "note": "やる의 수동형 + た(과거). 졌을 때 쓰는 말"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/creeper_ni_yarareta",
+      "category": "event",
+      "icon": "minecraft:gunpowder",
+      "ko": "크리퍼한테 당했다…",
+      "ja": {
+        "kanji": "クリーパーにやられた…",
+        "kana": "くりーぱーにやられた",
+        "gloss": [
+          {
+            "t": "クリーパー",
+            "r": "くりーぱー",
+            "ko": "크리퍼",
+            "pos": "noun"
+          },
+          {
+            "t": "に",
+            "r": "に",
+            "ko": "~에게",
+            "pos": "particle",
+            "note": "수동형에서 행위자(~에게)를 나타냄"
+          },
+          {
+            "t": "やられた",
+            "r": "やられた",
+            "ko": "당했다",
+            "pos": "verb",
+            "base": "やられる",
+            "base_r": "やられる",
+            "base_ko": "당하다",
+            "note": "やる의 수동형 + た(과거). 졌을 때 쓰는 말"
+          }
+        ],
+        "sentence": {
+          "kanji": "クリーパーにやられた…",
+          "kana": "くりーぱーにやられた",
+          "ko": "크리퍼한테 당했다…",
+          "gloss": [
+            {
+              "t": "クリーパー",
+              "r": "くりーぱー",
+              "ko": "크리퍼",
+              "pos": "noun"
+            },
+            {
+              "t": "に",
+              "r": "に",
+              "ko": "~에게",
+              "pos": "particle",
+              "note": "수동형에서 행위자(~에게)를 나타냄"
+            },
+            {
+              "t": "やられた",
+              "r": "やられた",
+              "ko": "당했다",
+              "pos": "verb",
+              "base": "やられる",
+              "base_r": "やられる",
+              "base_ko": "당하다",
+              "note": "やる의 수동형 + た(과거). 졌을 때 쓰는 말"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/yarareta",
+      "category": "event",
+      "icon": "minecraft:skeleton_skull",
+      "ko": "당했다…",
+      "ja": {
+        "kanji": "やられた…",
+        "kana": "やられた",
+        "gloss": [
+          {
+            "t": "やられた",
+            "r": "やられた",
+            "ko": "당했다",
+            "pos": "verb",
+            "base": "やられる",
+            "base_r": "やられる",
+            "base_ko": "당하다",
+            "note": "やる의 수동형 + た(과거). 졌을 때 쓰는 말"
+          }
+        ],
+        "sentence": {
+          "kanji": "やられた…",
+          "kana": "やられた",
+          "ko": "당했다…",
+          "gloss": [
+            {
+              "t": "やられた",
+              "r": "やられた",
+              "ko": "당했다",
+              "pos": "verb",
+              "base": "やられる",
+              "base_r": "やられる",
+              "base_ko": "당하다",
+              "note": "やる의 수동형 + た(과거). 졌을 때 쓰는 말"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/onaka_ga_suita",
+      "category": "event",
+      "icon": "minecraft:apple",
+      "ko": "배고프다",
+      "ja": {
+        "kanji": "おなかがすいた",
+        "kana": "おなかがすいた",
+        "gloss": [
+          {
+            "t": "おなか",
+            "r": "おなか",
+            "ko": "배",
+            "pos": "noun"
+          },
+          {
+            "t": "が",
+            "r": "が",
+            "ko": "~이/가",
+            "pos": "particle"
+          },
+          {
+            "t": "すいた",
+            "r": "すいた",
+            "ko": "비었다(고프다)",
+            "pos": "verb",
+            "base": "すく",
+            "base_r": "すく",
+            "base_ko": "비다",
+            "note": "おなかがすいた = 배고프다 (관용 표현)"
+          }
+        ],
+        "sentence": {
+          "kanji": "おなかがすいた",
+          "kana": "おなかがすいた",
+          "ko": "배고프다",
+          "gloss": [
+            {
+              "t": "おなか",
+              "r": "おなか",
+              "ko": "배",
+              "pos": "noun"
+            },
+            {
+              "t": "が",
+              "r": "が",
+              "ko": "~이/가",
+              "pos": "particle"
+            },
+            {
+              "t": "すいた",
+              "r": "すいた",
+              "ko": "비었다(고프다)",
+              "pos": "verb",
+              "base": "すく",
+              "base_r": "すく",
+              "base_ko": "비다",
+              "note": "おなかがすいた = 배고프다 (관용 표현)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/nani_wo_tabeyou",
+      "category": "event",
+      "icon": "minecraft:cooked_beef",
+      "ko": "뭘 먹을까?",
+      "ja": {
+        "kanji": "何を食べよう？",
+        "kana": "なにをたべよう",
+        "gloss": [
+          {
+            "t": "何",
+            "r": "なに",
+            "ko": "무엇",
+            "pos": "pronoun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "食べよう",
+            "r": "たべよう",
+            "ko": "먹을까",
+            "pos": "verb",
+            "base": "食べる",
+            "base_r": "たべる",
+            "base_ko": "먹다",
+            "note": "~よう: 의지형(~하자/~할까)"
+          }
+        ],
+        "sentence": {
+          "kanji": "何を食べよう？",
+          "kana": "なにをたべよう",
+          "ko": "뭘 먹을까?",
+          "gloss": [
+            {
+              "t": "何",
+              "r": "なに",
+              "ko": "무엇",
+              "pos": "pronoun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "食べよう",
+              "r": "たべよう",
+              "ko": "먹을까",
+              "pos": "verb",
+              "base": "食べる",
+              "base_r": "たべる",
+              "base_ko": "먹다",
+              "note": "~よう: 의지형(~하자/~할까)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/gohan_wo_tabeyou",
+      "category": "event",
+      "icon": "minecraft:bread",
+      "ko": "밥 먹자",
+      "ja": {
+        "kanji": "ごはんを食べよう",
+        "kana": "ごはんをたべよう",
+        "gloss": [
+          {
+            "t": "ごはん",
+            "r": "ごはん",
+            "ko": "밥",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "食べよう",
+            "r": "たべよう",
+            "ko": "먹자",
+            "pos": "verb",
+            "base": "食べる",
+            "base_r": "たべる",
+            "base_ko": "먹다",
+            "note": "~よう: 의지형(~하자)"
+          }
+        ],
+        "sentence": {
+          "kanji": "ごはんを食べよう",
+          "kana": "ごはんをたべよう",
+          "ko": "밥 먹자",
+          "gloss": [
+            {
+              "t": "ごはん",
+              "r": "ごはん",
+              "ko": "밥",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "食べよう",
+              "r": "たべよう",
+              "ko": "먹자",
+              "pos": "verb",
+              "base": "食べる",
+              "base_r": "たべる",
+              "base_ko": "먹다",
+              "note": "~よう: 의지형(~하자)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/abunai",
+      "category": "event",
+      "icon": "minecraft:totem_of_undying",
+      "ko": "위험해!",
+      "ja": {
+        "kanji": "あぶない！",
+        "kana": "あぶない",
+        "gloss": [
+          {
+            "t": "あぶない",
+            "r": "あぶない",
+            "ko": "위험하다",
+            "pos": "adj",
+            "base": "あぶない",
+            "base_r": "あぶない",
+            "base_ko": "위험하다",
+            "note": "い형용사. '조심해!'의 뜻으로도 씀"
+          }
+        ],
+        "sentence": {
+          "kanji": "あぶない！",
+          "kana": "あぶない",
+          "ko": "위험해!",
+          "gloss": [
+            {
+              "t": "あぶない",
+              "r": "あぶない",
+              "ko": "위험하다",
+              "pos": "adj",
+              "base": "あぶない",
+              "base_r": "あぶない",
+              "base_ko": "위험하다",
+              "note": "い형용사. '조심해!'의 뜻으로도 씀"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/atsui",
+      "category": "event",
+      "icon": "minecraft:lava_bucket",
+      "ko": "덥다!",
+      "ja": {
+        "kanji": "あつい！",
+        "kana": "あつい",
+        "gloss": [
+          {
+            "t": "あつい",
+            "r": "あつい",
+            "ko": "덥다/뜨겁다",
+            "pos": "adj",
+            "base": "あつい",
+            "base_r": "あつい",
+            "base_ko": "덥다",
+            "note": "い형용사"
+          }
+        ],
+        "sentence": {
+          "kanji": "あつい！",
+          "kana": "あつい",
+          "ko": "덥다!",
+          "gloss": [
+            {
+              "t": "あつい",
+              "r": "あつい",
+              "ko": "덥다/뜨겁다",
+              "pos": "adj",
+              "base": "あつい",
+              "base_r": "あつい",
+              "base_ko": "덥다",
+              "note": "い형용사"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/kurai_kowai",
+      "category": "event",
+      "icon": "minecraft:ender_eye",
+      "ko": "어둡다… 무서워",
+      "ja": {
+        "kanji": "暗い…こわい",
+        "kana": "くらいこわい",
+        "gloss": [
+          {
+            "t": "暗い",
+            "r": "くらい",
+            "ko": "어둡다",
+            "pos": "adj",
+            "base": "暗い",
+            "base_r": "くらい",
+            "base_ko": "어둡다"
+          },
+          {
+            "t": "こわい",
+            "r": "こわい",
+            "ko": "무섭다",
+            "pos": "adj",
+            "base": "こわい",
+            "base_r": "こわい",
+            "base_ko": "무섭다"
+          }
+        ],
+        "sentence": {
+          "kanji": "暗い…こわい",
+          "kana": "くらいこわい",
+          "ko": "어둡다… 무서워",
+          "gloss": [
+            {
+              "t": "暗い",
+              "r": "くらい",
+              "ko": "어둡다",
+              "pos": "adj",
+              "base": "暗い",
+              "base_r": "くらい",
+              "base_ko": "어둡다"
+            },
+            {
+              "t": "こわい",
+              "r": "こわい",
+              "ko": "무섭다",
+              "pos": "adj",
+              "base": "こわい",
+              "base_r": "こわい",
+              "base_ko": "무섭다"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/daiya_wo_mitsuketa",
+      "category": "event",
+      "icon": "minecraft:diamond",
+      "ko": "다이아를 찾았다!",
+      "ja": {
+        "kanji": "ダイヤを見つけた！",
+        "kana": "だいやをみつけた",
+        "gloss": [
+          {
+            "t": "ダイヤ",
+            "r": "だいや",
+            "ko": "다이아",
+            "pos": "noun"
+          },
+          {
+            "t": "を",
+            "r": "を",
+            "ko": "~을/를",
+            "pos": "particle"
+          },
+          {
+            "t": "見つけた",
+            "r": "みつけた",
+            "ko": "찾았다",
+            "pos": "verb",
+            "base": "見つける",
+            "base_r": "みつける",
+            "base_ko": "찾아내다",
+            "note": "~た: 과거형"
+          }
+        ],
+        "sentence": {
+          "kanji": "ダイヤを見つけた！",
+          "kana": "だいやをみつけた",
+          "ko": "다이아를 찾았다!",
+          "gloss": [
+            {
+              "t": "ダイヤ",
+              "r": "だいや",
+              "ko": "다이아",
+              "pos": "noun"
+            },
+            {
+              "t": "を",
+              "r": "を",
+              "ko": "~을/를",
+              "pos": "particle"
+            },
+            {
+              "t": "見つけた",
+              "r": "みつけた",
+              "ko": "찾았다",
+              "pos": "verb",
+              "base": "見つける",
+              "base_r": "みつける",
+              "base_ko": "찾아내다",
+              "note": "~た: 과거형"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/dekita",
+      "category": "event",
+      "icon": "minecraft:crafting_table",
+      "ko": "다 만들었다!",
+      "ja": {
+        "kanji": "できた！",
+        "kana": "できた",
+        "gloss": [
+          {
+            "t": "できた",
+            "r": "できた",
+            "ko": "됐다/완성됐다",
+            "pos": "verb",
+            "base": "できる",
+            "base_r": "できる",
+            "base_ko": "되다/할 수 있다",
+            "note": "~た: 과거형. 완성했을 때 쓰는 말"
+          }
+        ],
+        "sentence": {
+          "kanji": "できた！",
+          "kana": "できた",
+          "ko": "다 만들었다!",
+          "gloss": [
+            {
+              "t": "できた",
+              "r": "できた",
+              "ko": "됐다/완성됐다",
+              "pos": "verb",
+              "base": "できる",
+              "base_r": "できる",
+              "base_ko": "되다/할 수 있다",
+              "note": "~た: 과거형. 완성했을 때 쓰는 말"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/tsureta",
+      "category": "event",
+      "icon": "minecraft:cod",
+      "ko": "낚았다!",
+      "ja": {
+        "kanji": "釣れた！",
+        "kana": "つれた",
+        "gloss": [
+          {
+            "t": "釣れた",
+            "r": "つれた",
+            "ko": "낚였다",
+            "pos": "verb",
+            "base": "釣れる",
+            "base_r": "つれる",
+            "base_ko": "낚이다",
+            "note": "~た: 과거형"
+          }
+        ],
+        "sentence": {
+          "kanji": "釣れた！",
+          "kana": "つれた",
+          "ko": "낚았다!",
+          "gloss": [
+            {
+              "t": "釣れた",
+              "r": "つれた",
+              "ko": "낚였다",
+              "pos": "verb",
+              "base": "釣れる",
+              "base_r": "つれる",
+              "base_ko": "낚이다",
+              "note": "~た: 과거형"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/ochita_itata",
+      "category": "event",
+      "icon": "minecraft:feather",
+      "ko": "떨어졌다! 아야야…",
+      "ja": {
+        "kanji": "落ちた！いたた…",
+        "kana": "おちたいたた",
+        "gloss": [
+          {
+            "t": "落ちた",
+            "r": "おちた",
+            "ko": "떨어졌다",
+            "pos": "verb",
+            "base": "落ちる",
+            "base_r": "おちる",
+            "base_ko": "떨어지다",
+            "note": "~た: 과거형"
+          },
+          {
+            "t": "いたた",
+            "r": "いたた",
+            "ko": "아야야",
+            "pos": "interj",
+            "note": "痛い에서 나온 감탄사"
+          }
+        ],
+        "sentence": {
+          "kanji": "落ちた！いたた…",
+          "kana": "おちたいたた",
+          "ko": "떨어졌다! 아야야…",
+          "gloss": [
+            {
+              "t": "落ちた",
+              "r": "おちた",
+              "ko": "떨어졌다",
+              "pos": "verb",
+              "base": "落ちる",
+              "base_r": "おちる",
+              "base_ko": "떨어지다",
+              "note": "~た: 과거형"
+            },
+            {
+              "t": "いたた",
+              "r": "いたた",
+              "ko": "아야야",
+              "pos": "interj",
+              "note": "痛い에서 나온 감탄사"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/asa_da",
+      "category": "event",
+      "icon": "minecraft:clock",
+      "ko": "아침이다!",
+      "ja": {
+        "kanji": "朝だ！",
+        "kana": "あさだ",
+        "gloss": [
+          {
+            "t": "朝",
+            "r": "あさ",
+            "ko": "아침",
+            "pos": "noun"
+          },
+          {
+            "t": "だ",
+            "r": "だ",
+            "ko": "~이다",
+            "pos": "aux",
+            "note": "です의 반말"
+          }
+        ],
+        "sentence": {
+          "kanji": "朝だ！",
+          "kana": "あさだ",
+          "ko": "아침이다!",
+          "gloss": [
+            {
+              "t": "朝",
+              "r": "あさ",
+              "ko": "아침",
+              "pos": "noun"
+            },
+            {
+              "t": "だ",
+              "r": "だ",
+              "ko": "~이다",
+              "pos": "aux",
+              "note": "です의 반말"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kotoba:phrase/shuppatsu_shiyou",
+      "category": "event",
+      "icon": "minecraft:saddle",
+      "ko": "출발하자!",
+      "ja": {
+        "kanji": "出発しよう！",
+        "kana": "しゅっぱつしよう",
+        "gloss": [
+          {
+            "t": "出発",
+            "r": "しゅっぱつ",
+            "ko": "출발",
+            "pos": "noun"
+          },
+          {
+            "t": "しよう",
+            "r": "しよう",
+            "ko": "하자",
+            "pos": "verb",
+            "base": "する",
+            "base_r": "する",
+            "base_ko": "하다",
+            "note": "~よう: 의지형(~하자)"
+          }
+        ],
+        "sentence": {
+          "kanji": "出発しよう！",
+          "kana": "しゅっぱつしよう",
+          "ko": "출발하자!",
+          "gloss": [
+            {
+              "t": "出発",
+              "r": "しゅっぱつ",
+              "ko": "출발",
+              "pos": "noun"
+            },
+            {
+              "t": "しよう",
+              "r": "しよう",
+              "ko": "하자",
+              "pos": "verb",
+              "base": "する",
+              "base_r": "する",
+              "base_ko": "하다",
+              "note": "~よう: 의지형(~하자)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

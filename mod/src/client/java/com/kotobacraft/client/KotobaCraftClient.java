@@ -4,6 +4,7 @@ import com.kotobacraft.KotobaCraft;
 import com.kotobacraft.client.ui.ChallengeHud;
 import com.kotobacraft.client.ui.KotobaBookScreen;
 import com.kotobacraft.client.ui.KotobaSettingsScreen;
+import com.kotobacraft.client.ui.ShopScreen;
 import com.kotobacraft.client.voice.SpeechService;
 import com.kotobacraft.core.srs.MasteryRecord;
 import com.kotobacraft.core.srs.PlayerKotobaState;
@@ -49,6 +50,7 @@ public class KotobaCraftClient implements ClientModInitializer {
                 KotobaCraft.LOGGER.warn("Bad state sync: {}", e.toString());
             }
         });
+        ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.ShopState.TYPE, (p, ctx) -> ShopScreen.onState(p));
         ClientPlayNetworking.registerGlobalReceiver(KotobaPayloads.WorldStatus.TYPE, (p, ctx) -> {
             worldKnown = true;
             worldCanToggle = p.canToggle();
@@ -91,6 +93,7 @@ public class KotobaCraftClient implements ClientModInitializer {
         SpeechService.get().tick();
         while (KotobaKeys.BOOK.consumeClick()) mc.gui.setScreen(new KotobaBookScreen());
         while (KotobaKeys.SETTINGS.consumeClick()) mc.gui.setScreen(new KotobaSettingsScreen(null));
+        while (KotobaKeys.SHOP.consumeClick()) mc.gui.setScreen(new ShopScreen(null));
         while (KotobaKeys.HEAR.consumeClick()) ChallengeController.hearNative();
         if (worldKnown && !AutoLexicon.done() && ++autoLexiconTicks % 200 == 1 && SpeechService.get().client().isOnline()) AutoLexicon.ensure();
         boolean ptt = KotobaKeys.TALK.isDown();

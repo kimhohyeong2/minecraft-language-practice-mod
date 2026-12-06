@@ -119,10 +119,14 @@ public final class KotobaSettingsScreen extends Screen {
 
         // ---- bottom buttons
         int by = y0 + rowH * 9;
-        int b3 = (pw - 26) / 3;
+        int b3 = (pw - 29) / 4;
         addRenderableWidget(Button.builder(Component.literal("엔진 테스트"), b -> testSidecar()).bounds(px + 10, by, b3, bh).build());
         addRenderableWidget(Button.builder(Component.literal("마이크 테스트"), b -> testMic()).bounds(px + 13 + b3, by, b3, bh).build());
-        addRenderableWidget(Button.builder(Component.literal("완료"), b -> onClose()).bounds(px + 16 + 2 * b3, by, b3, bh).build());
+        Button shop = Button.builder(Component.literal("言霊 상점"), b -> minecraft.gui.setScreen(new ShopScreen(this)))
+                .bounds(px + 16 + 2 * b3, by, b3, bh).build();
+        shop.setTooltip(Tooltip.create(Component.literal("챌린지로 모은 포인트로 아이템·구조물 위치를 사요. (단축키 " + com.kotobacraft.client.KotobaKeys.label(com.kotobacraft.client.KotobaKeys.SHOP) + ")")));
+        addRenderableWidget(shop);
+        addRenderableWidget(Button.builder(Component.literal("완료"), b -> onClose()).bounds(px + 19 + 3 * b3, by, b3, bh).build());
     }
 
     private Button worldButton;

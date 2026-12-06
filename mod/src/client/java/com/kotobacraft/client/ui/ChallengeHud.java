@@ -10,6 +10,7 @@ import com.kotobacraft.client.voice.VoiceAttempt;
 import com.kotobacraft.core.challenge.ChallengeKind;
 import com.kotobacraft.core.config.KotobaConfig;
 import com.kotobacraft.core.lexicon.ChallengePrompt;
+import com.kotobacraft.core.lexicon.LexiconEntry;
 import com.kotobacraft.core.srs.PlayerKotobaState;
 import com.kotobacraft.core.srs.Tier;
 import com.kotobacraft.speech.EvaluateResponse;
@@ -54,8 +55,8 @@ public final class ChallengeHud implements HudElement {
         SpeechService svc = SpeechService.get();
         String status = statusLine(a, svc);
         List<FormattedCharSequence> readingLines = furigana == null || furigana.isBlank() ? List.of()
-                : font.split(Component.literal(furigana), (int) ((w - 16) / textScale));
-        List<FormattedCharSequence> wordLines = font.split(Component.literal(headline), (int) ((w - 16) / headlineScale));
+                : font.split(p.isJapanese() ? KotobaDraw.jp(furigana) : Component.literal(furigana), (int) ((w - 16) / textScale));
+        List<FormattedCharSequence> wordLines = font.split(p.isJapanese() ? KotobaDraw.jp(headline) : Component.literal(headline), (int) ((w - 16) / headlineScale));
         List<FormattedCharSequence> meaningLines = font.split(Component.literal(meaning), (int) ((w - 16) / textScale));
         List<FormattedCharSequence> footerLines = font.split(Component.literal(status.isEmpty() ? keys : keys + "   " + status),
                 (int) ((w - 23) / textScale));
@@ -65,7 +66,11 @@ public final class ChallengeHud implements HudElement {
         int readingY = y + 28;
         int wordY = readingY + readingLines.size() * lineHeight + (readingLines.isEmpty() ? 0 : 2);
         int meaningY = wordY + wordLines.size() * headlineLineHeight + 2;
-        int diagramY = meaningY + meaningLines.size() * lineHeight + 5;
+        GlossLayout gloss = glossLayout(font, a, p, w - 16, headlineScale, textScale);
+        List<FormattedCharSequence> breakdownLines = gloss == null ? List.of()
+                : breakdownLines(font, glossBreakdowns(a, p), w - 16, textScale, now);
+        if (gloss != null) meaningY = readingY + gloss.height() + 1;
+        int diagramY = meaningY + meaningLines.size() * lineHeight + breakdownLines.size() * lineHeight + 5;
         int oy = diagramY + 28;
         int footerY = oy + 28;
         int resultY = footerY + footerLines.size() * lineHeight + 3;
@@ -118,9 +123,14 @@ public final class ChallengeHud implements HudElement {
 
         // --- prompt: headline + furigana + Korean
         int cx = x + w / 2;
-        drawLines(g, font, readingLines, cx, readingY, textScale, text, true);
-        drawLines(g, font, wordLines, cx, wordY, headlineScale, text, true);
+        if (gloss != null) {
+            drawGlossSentence(g, font, gloss, cx, readingY, text, text, dark ? 0xFFFFE08A : 0xFF7A4A10);
+        } else {
+            drawLines(g, font, readingLines, cx, readingY, textScale, text, true);
+            drawLines(g, font, wordLines, cx, wordY, headlineScale, text, true);
+        }
         drawLines(g, font, meaningLines, cx, meaningY, textScale, text, true);
+        drawLines(g, font, breakdownLines, cx, meaningY + meaningLines.size() * lineHeight, textScale, sub, true);
 
         // --- pitch accent diagram
         if (!p.morae().isEmpty() && !p.contour().isEmpty()) {
@@ -235,6 +245,149 @@ public final class ChallengeHud implements HudElement {
             line.append(ch);
         }
         if (line.length() > 0 && out.size() < 3) out.add(line.toString());
+        return out;
+    }
+
+    // ------------------------------------------------------------------ gloss: token-by-token sentence (K3)
+
+    /** One drawn token column: surface text, optional furigana over its kanji part, optional Korean under it. */
+    record GlossCell(String text, String ruby, String rubyPre, String rubyBase, String ko, float width) {}
+
+    /** Pre-measured gloss block; {@code height} is the full block height in card units. */
+    record GlossLayout(List<List<GlossCell>> lines, float scale, float rubyScale, float koScale,
+                       int rubyH, int headH, int koH, int lineH, int height) {}
+
+    /** Layout for the prompt's gloss, or null to fall back to the plain headline rendering. */
+    static GlossLayout glossLayout(Font font, Active a, ChallengePrompt p, int maxW, float headlineScale, float textScale) {
+        if (!p.isJapanese() || !p.hasGloss() || a.hideWord()) return null;
+        List<LexiconEntry.Gloss> tokens = LexiconEntry.alignGloss(p.headline(), p.gloss());
+        if (tokens == null) return null;
+        boolean showRuby = !a.hideReading();
+        boolean showKo = a.level < 2 || a.revealed;
+        float small = Math.max(0.5f, textScale * 0.8f);
+        float[] tries = {headlineScale, Math.min(headlineScale, 1.35f), Math.min(headlineScale, Math.max(1f, textScale))};
+        List<List<GlossCell>> lines = List.of();
+        float sc = headlineScale;
+        for (float s : tries) {
+            sc = s;
+            lines = glossLines(font, tokens, s, small, small, showRuby, showKo, maxW);
+            if (lines.size() <= 2) break;
+        }
+        boolean anyRuby = false;
+        for (List<GlossCell> l : lines) for (GlossCell c : l) anyRuby |= c.ruby() != null;
+        int rubyH = anyRuby ? (int) Math.ceil(font.lineHeight * small) + 1 : 0;
+        int headH = (int) Math.ceil(font.lineHeight * sc);
+        int koH = showKo ? (int) Math.ceil(font.lineHeight * small) + 1 : 0;
+        int lineH = rubyH + headH + koH + 2;
+        return new GlossLayout(lines, sc, small, small, rubyH, headH, koH, lineH, lines.size() * lineH);
+    }
+
+    private static List<List<GlossCell>> glossLines(Font font, List<LexiconEntry.Gloss> tokens, float sc, float rubyScale,
+                                                    float koScale, boolean showRuby, boolean showKo, int maxW) {
+        List<List<GlossCell>> lines = new ArrayList<>();
+        List<GlossCell> line = new ArrayList<>();
+        float used = 0;
+        float gap = showKo ? 3 : 0;
+        for (LexiconEntry.Gloss t : tokens) {
+            String ruby = null, pre = "", base = t.t;
+            if (showRuby && t.hasKanji() && t.r != null && !t.r.isBlank() && !t.r.equals(t.t)) {
+                // Strip okurigana shared by surface and reading so furigana sits over the kanji only.
+                int a = 0, b = 0;
+                while (a < t.t.length() && a < t.r.length() && t.t.charAt(a) == t.r.charAt(a)) a++;
+                while (b < t.t.length() - a && b < t.r.length() - a
+                        && t.t.charAt(t.t.length() - 1 - b) == t.r.charAt(t.r.length() - 1 - b)) b++;
+                pre = t.t.substring(0, a);
+                base = t.t.substring(a, t.t.length() - b);
+                ruby = t.r.substring(a, t.r.length() - b);
+                if (base.isEmpty() || ruby.isEmpty()) { ruby = null; pre = ""; base = t.t; }
+            }
+            String ko = showKo && !"punct".equals(t.pos) && t.ko != null && !t.ko.isBlank() ? t.ko : null;
+            float w = font.width(KotobaDraw.jp(t.t)) * sc;
+            if (ruby != null) w = Math.max(w, font.width(KotobaDraw.jp(ruby)) * rubyScale);
+            if (ko != null) w = Math.max(w, font.width(ko) * koScale);
+            w += gap;
+            boolean punct = "punct".equals(t.pos);
+            if (!line.isEmpty() && used + w > maxW && !punct) {
+                lines.add(line);
+                line = new ArrayList<>();
+                used = 0;
+            }
+            line.add(new GlossCell(t.t, ruby, pre, base, ko, w));
+            used += w;
+        }
+        if (!line.isEmpty()) lines.add(line);
+        return lines;
+    }
+
+    /** Draws the gloss block centred on {@code cx}; returns its height. */
+    static int drawGlossSentence(GuiGraphicsExtractor g, Font font, GlossLayout gl, int cx, int y,
+                                 int color, int rubyColor, int koColor) {
+        int top = y;
+        for (List<GlossCell> line : gl.lines()) {
+            float lineW = 0;
+            for (GlossCell c : line) lineW += c.width();
+            float x = cx - lineW / 2f;
+            for (GlossCell c : line) {
+                Component text = KotobaDraw.jp(c.text());
+                float tw = font.width(text) * gl.scale();
+                float tx = x + (c.width() - tw) / 2f;
+                if (c.ruby() != null) {
+                    Component ruby = KotobaDraw.jp(c.ruby());
+                    float preW = font.width(KotobaDraw.jp(c.rubyPre())) * gl.scale();
+                    float baseW = font.width(KotobaDraw.jp(c.rubyBase())) * gl.scale();
+                    float rw = font.width(ruby) * gl.rubyScale();
+                    float rx = Math.max(x, Math.min(x + c.width() - rw, tx + preW + baseW / 2f - rw / 2f));
+                    KotobaDraw.scaledText(g, font, ruby, rx, y, gl.rubyScale(), rubyColor, true);
+                }
+                KotobaDraw.scaledText(g, font, text, tx, y + gl.rubyH(), gl.scale(), color, true);
+                if (c.ko() != null) {
+                    float kw = font.width(c.ko()) * gl.koScale();
+                    KotobaDraw.scaledText(g, font, c.ko(), x + (c.width() - kw) / 2f, y + gl.rubyH() + gl.headH() + 1,
+                            gl.koScale(), koColor, true);
+                }
+                x += c.width();
+            }
+            y += gl.lineH();
+        }
+        return y - top;
+    }
+
+    /** Verb/adjective breakdowns for the HUD (readings omitted while readings are hidden); empty when none. */
+    static List<String> glossBreakdowns(Active a, ChallengePrompt p) {
+        if (!p.isJapanese() || !p.hasGloss() || a.hideWord()) return List.of();
+        return LexiconEntry.breakdowns(p.gloss(), !a.hideReading());
+    }
+
+    /** The breakdown to show now (cycles every 3 s), wrapped; padded to a stable line count so the card never jumps. */
+    static List<FormattedCharSequence> breakdownLines(Font font, List<String> breakdowns, int maxW, float textScale, long now) {
+        if (breakdowns.isEmpty()) return List.of();
+        int width = (int) (maxW / textScale);
+        int maxLines = 0;
+        for (String b : breakdowns) maxLines = Math.max(maxLines, font.split(jpMixed(b), width).size());
+        String cur = breakdowns.get((int) ((now / 3000) % breakdowns.size()));
+        List<FormattedCharSequence> lines = new ArrayList<>(font.split(jpMixed(cur), width));
+        while (lines.size() < maxLines) lines.add(FormattedCharSequence.EMPTY);
+        return lines;
+    }
+
+    private static boolean isJapaneseChar(int c) {
+        Character.UnicodeScript sc = Character.UnicodeScript.of(c);
+        return sc == Character.UnicodeScript.HIRAGANA || sc == Character.UnicodeScript.KATAKANA
+                || sc == Character.UnicodeScript.HAN || c == '〜' || c == 'ー' || c == '々' || c == '・';
+    }
+
+    /** Mixed-script line (e.g. a gloss breakdown): Japanese runs in the JP font, everything else (Korean) vanilla. */
+    static Component jpMixed(String s) {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        int i = 0;
+        while (i < s.length()) {
+            boolean ja = isJapaneseChar(s.codePointAt(i));
+            int j = i;
+            while (j < s.length() && isJapaneseChar(s.codePointAt(j)) == ja) j += Character.charCount(s.codePointAt(j));
+            String run = s.substring(i, j);
+            out.append(ja ? KotobaDraw.jp(run) : Component.literal(run));
+            i = j;
+        }
         return out;
     }
 }

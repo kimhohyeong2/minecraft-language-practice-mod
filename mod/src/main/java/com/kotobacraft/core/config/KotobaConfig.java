@@ -72,6 +72,8 @@ public final class KotobaConfig {
     public HudAnchor hudAnchor = HudAnchor.TOP_CENTER;
     public double hudScale = 1.0;
     public double textScale = 1.25;
+    /** Render Japanese (headline, furigana, phrases) with the bundled Noto Sans JP font instead of the pixel font. */
+    public boolean jpFont = true;
 
     /** Applies a preset: thresholds, pitch weight and default time limit. */
     public void applyPreset(Strictness preset) {

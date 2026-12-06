@@ -114,6 +114,53 @@ public final class KotobaPayloads {
         public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** C2S: open or refresh the 言霊 shop screen; the server answers with {@link ShopState}. */
+    public record ShopRequest() implements CustomPacketPayload {
+        public static final Type<ShopRequest> TYPE = typeOf("shop_request");
+        public static final StreamCodec<ByteBuf, ShopRequest> CODEC = StreamCodec.unit(new ShopRequest());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** C2S: buy one shop offer by id (validated server-side; answered with {@link ShopState}). */
+    public record ShopBuy(String offerId) implements CustomPacketPayload {
+        public static final Type<ShopBuy> TYPE = typeOf("shop_buy");
+        public static final StreamCodec<ByteBuf, ShopBuy> CODEC =
+                ByteBufCodecs.stringUtf8(64).map(ShopBuy::new, ShopBuy::offerId);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** One shop offer. {@code locate} = structure direction instead of an item; {@code itemId} is the icon. */
+    public record ShopOffer(String id, String label, int price, boolean locate, String itemId, int count, boolean available,
+                            String dimensionName) {
+        public static final StreamCodec<ByteBuf, ShopOffer> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, ShopOffer::id,
+                ByteBufCodecs.STRING_UTF8, ShopOffer::label,
+                ByteBufCodecs.VAR_INT, ShopOffer::price,
+                ByteBufCodecs.BOOL, ShopOffer::locate,
+                ByteBufCodecs.STRING_UTF8, ShopOffer::itemId,
+                ByteBufCodecs.VAR_INT, ShopOffer::count,
+                ByteBufCodecs.BOOL, ShopOffer::available,
+                ByteBufCodecs.STRING_UTF8, ShopOffer::dimensionName,
+                ShopOffer::new);
+    }
+
+    /** S2C: point balance, offers (with per-dimension availability) and the last purchase result ("" = none). */
+    public record ShopState(int points, java.util.List<ShopOffer> offers, String lastMessage) implements CustomPacketPayload {
+        public static final Type<ShopState> TYPE = typeOf("shop_state");
+        public static final StreamCodec<ByteBuf, ShopState> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, ShopState::points,
+                ShopOffer.CODEC.apply(ByteBufCodecs.list(64)), ShopState::offers,
+                ByteBufCodecs.STRING_UTF8, ShopState::lastMessage,
+                ShopState::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register() {
         PayloadTypeRegistry.clientboundPlay().register(WorldStatus.TYPE, WorldStatus.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SetWorldEnabled.TYPE, SetWorldEnabled.CODEC);
@@ -122,5 +169,8 @@ public final class KotobaPayloads {
         PayloadTypeRegistry.clientboundPlay().register(StateSync.TYPE, StateSync.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ChallengeResult.TYPE, ChallengeResult.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ClientSettings.TYPE, ClientSettings.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ShopRequest.TYPE, ShopRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ShopBuy.TYPE, ShopBuy.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ShopState.TYPE, ShopState.CODEC);
     }
 }

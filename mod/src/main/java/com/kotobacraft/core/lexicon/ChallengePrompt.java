@@ -10,6 +10,7 @@ import java.util.List;
  * @param morae      mora (JA) or syllable (EN) labels for the pitch diagram
  * @param contour    "L"/"H" per mora; empty when unknown
  * @param accentNucleus -1 = English / unspecified
+ * @param gloss      token breakdown of the headline (JA only); empty when unavailable. Client-side only, never sent.
  */
 public record ChallengePrompt(
         String targetId,
@@ -26,7 +27,25 @@ public record ChallengePrompt(
         String expectedKana,
         List<String> aliases,
         List<String> carrierPhrases,
-        String ttsText) {
+        String ttsText,
+        List<LexiconEntry.Gloss> gloss) {
+
+    public ChallengePrompt {
+        gloss = gloss == null ? List.of() : List.copyOf(gloss);
+    }
+
+    /** Backward-compatible constructor (no gloss). */
+    public ChallengePrompt(String targetId, String category, String language, String mode, String headline,
+                           String furigana, String meaningKo, List<String> morae, List<String> contour,
+                           int accentNucleus, String expectedText, String expectedKana, List<String> aliases,
+                           List<String> carrierPhrases, String ttsText) {
+        this(targetId, category, language, mode, headline, furigana, meaningKo, morae, contour, accentNucleus,
+                expectedText, expectedKana, aliases, carrierPhrases, ttsText, List.of());
+    }
+
+    public boolean hasGloss() {
+        return !gloss.isEmpty();
+    }
 
     public boolean isJapanese() {
         return "ja".equals(language);

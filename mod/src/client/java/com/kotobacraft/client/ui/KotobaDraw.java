@@ -1,7 +1,13 @@
 package com.kotobacraft.client.ui;
 
+import com.kotobacraft.KotobaCraft;
+import com.kotobacraft.core.config.KotobaConfig;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
@@ -135,6 +141,20 @@ public final class KotobaDraw {
 
     // ------------------------------------------------------------------ text
 
+    /** {@code kotobacraft:jp} – bundled Noto Sans JP (TTF) with the vanilla glyphs as fallback. */
+    public static final FontDescription JP_FONT = new FontDescription.Resource(Identifier.fromNamespaceAndPath("kotobacraft", "jp"));
+
+    public static boolean jpFontEnabled() {
+        KotobaConfig cfg = KotobaCraft.config();
+        return cfg == null || cfg.jpFont;
+    }
+
+    /** Japanese text as a component in the readable JP font (plain literal when {@code jpFont} is off). */
+    public static MutableComponent jp(String s) {
+        MutableComponent c = Component.literal(s == null ? "" : s);
+        return jpFontEnabled() ? c.withStyle(st -> st.withFont(JP_FONT)) : c;
+    }
+
     public static void scaledText(GuiGraphicsExtractor g, Font f, String s, float x, float y, float scale, int color, boolean shadow) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
@@ -143,17 +163,30 @@ public final class KotobaDraw {
         g.pose().popMatrix();
     }
 
-    /** Headline centred at {@code cx} with optional ruby (furigana / IPA) above it. Returns total height. */
+    public static void scaledText(GuiGraphicsExtractor g, Font f, Component s, float x, float y, float scale, int color, boolean shadow) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(scale, scale);
+        g.text(f, s, 0, 0, color, shadow);
+        g.pose().popMatrix();
+    }
+
+    /**
+     * Headline centred at {@code cx} with optional ruby (furigana / IPA) above it, both in the JP font. Widths are
+     * measured on the same styled components so centring matches what is drawn. Returns total height.
+     */
     public static int ruby(GuiGraphicsExtractor g, Font f, String headline, String ruby, int cx, int y, float scale, int color, int rubyColor, boolean shadow) {
         int top = y;
         if (ruby != null && !ruby.isBlank()) {
+            Component rc = jp(ruby);
             float rs = Math.max(0.5f, scale * 0.5f);
-            float rw = f.width(ruby) * rs;
-            scaledText(g, f, ruby, cx - rw / 2f, y, rs, rubyColor, shadow);
+            float rw = f.width(rc) * rs;
+            scaledText(g, f, rc, cx - rw / 2f, y, rs, rubyColor, shadow);
             y += Math.round(f.lineHeight * rs) + 1;
         }
-        float hw = f.width(headline) * scale;
-        scaledText(g, f, headline, cx - hw / 2f, y, scale, color, shadow);
+        Component hc = jp(headline);
+        float hw = f.width(hc) * scale;
+        scaledText(g, f, hc, cx - hw / 2f, y, scale, color, shadow);
         return y - top + Math.round(f.lineHeight * scale);
     }
 
@@ -200,7 +233,7 @@ public final class KotobaDraw {
                 g.fill(cx - 3, my - 3, cx - 2, my + 4, mc);
                 g.fill(cx + 3, my - 3, cx + 4, my + 4, mc);
             }
-            String m = morae.get(i);
+            Component m = jp(morae.get(i));
             g.text(f, m, cx - f.width(m) / 2, loY + 6, labelColor, false);
         }
         return n * cell;

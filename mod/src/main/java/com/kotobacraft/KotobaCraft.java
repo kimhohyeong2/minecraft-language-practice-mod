@@ -60,6 +60,8 @@ public class KotobaCraft implements ModInitializer {
         List<Path> ext = new ArrayList<>();
         FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow()
                 .findPath("assets/kotobacraft/data/lexicon_everyday.json").ifPresent(ext::add);
+        FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow()
+                .findPath("assets/kotobacraft/data/lexicon_actions.json").ifPresent(ext::add);
         ext.add(FabricLoader.getInstance().getConfigDir().resolve("kotobacraft").resolve("lexicon_ja_en.json"));
         String prop = System.getProperty("kotobacraft.lexicon");
         if (config.externalLexiconPath != null && !config.externalLexiconPath.isBlank()) ext.add(Path.of(config.externalLexiconPath));
@@ -67,6 +69,9 @@ public class KotobaCraft implements ModInitializer {
         LexiconLoader.LoadReport report = LexiconLoader.load(ext);
         report.warnings().forEach(w -> LOGGER.warn("Lexicon: {}", w));
         lexicon = report.lexicon();
+        // Verb/adjective cards from sentence glosses (hand-made entries with the same id win).
+        var cards = com.kotobacraft.core.lexicon.WordCards.generate(lexicon.all());
+        if (!cards.isEmpty()) lexicon = lexicon.withFallback(cards);
         LOGGER.info("Lexicon loaded: {} embedded + {} external entries -> {} total", report.embedded(), report.external(), lexicon.size());
         return lexicon;
     }

@@ -280,7 +280,11 @@ public final class KotobaBookScreen extends net.minecraft.client.gui.screens.Scr
             MasteryRecord r = st.peek(e.id);
             String head = e.hasJa() ? e.jaHeadline() : e.en.word;
             int color = r == null ? 0xFF8A7650 : 0xFF3B2A14;
-            String label = f.plainSubstrByWidth(head, w - 56);
+            Component label = e.hasJa() ? KotobaDraw.jp(head) : Component.literal(head);
+            if (f.width(label) > w - 56) {
+                String cut = f.substrByWidth(label, w - 56).getString();
+                label = e.hasJa() ? KotobaDraw.jp(cut) : Component.literal(cut);
+            }
             g.text(f, label, x + 21, ry + 5, color, false);
             if (r != null && r.level >= 1 && r.isDue(now)) g.text(f, "!", x + w - 36, ry + 5, KotobaDraw.RED, false);
             int lvl = r == null ? 0 : r.level;
@@ -321,6 +325,7 @@ public final class KotobaBookScreen extends net.minecraft.client.gui.screens.Scr
         int used = KotobaDraw.ruby(g, f, p.headline(), p.furigana(), cx, by + 8, hs, ink, 0xFF7A5A2A, false);
         String meaning = p.meaningKo();
         g.text(f, meaning, cx - f.width(meaning) / 2, by + 10 + used, 0xFF6B5330, false);
+        boolean breakdownTop = drawBreakdown(g, f, p, rx + 50, by + 20 + used, rw - 56, by + 49);
 
         // mastery line
         int my = by + 50;
@@ -347,7 +352,9 @@ public final class KotobaBookScreen extends net.minecraft.client.gui.screens.Scr
         }
 
         // English line
-        if (e.hasEn() && p.isJapanese()) {
+        // No room under the headline: the breakdown takes the English line's slot instead.
+        boolean breakdownLow = !breakdownTop && drawBreakdown(g, f, p, rx + 10, dy + 36, rw - 20, dy + 46);
+        if (!breakdownLow && e.hasEn() && p.isJapanese()) {
             String en = "EN: " + e.en.word + (e.en.ipa != null && !e.en.ipa.isBlank() ? "  " + e.en.ipa : "");
             g.text(f, en, rx + 10, dy + 36, 0xFF4A5A7A, false);
         }
@@ -437,6 +444,23 @@ public final class KotobaBookScreen extends net.minecraft.client.gui.screens.Scr
 
     @Override
     public boolean isPauseScreen() {
+        return true;
+    }
+
+    /**
+     * Gloss breakdown for the shown sentence's verbs/adjectives, e.g. "止まっちゃった ← 止まる(とまる) 멈추다 · 〜ちゃった = 〜해 버렸다".
+     * One line, centred in {@code [x, x+w)}, shrunk to fit; cycles every 3 s when there are several. Draws nothing and
+     * returns false when there is no breakdown or it would cross {@code maxBottom}.
+     */
+    private static boolean drawBreakdown(GuiGraphicsExtractor g, Font f, ChallengePrompt p, int x, int y, int w, int maxBottom) {
+        if (!p.isJapanese() || !p.hasGloss()) return false;
+        List<String> all = LexiconEntry.breakdowns(p.gloss());
+        if (all.isEmpty() || y + f.lineHeight > maxBottom) return false;
+        Component b = ChallengeHud.jpMixed(all.get((int) ((System.currentTimeMillis() / 3000) % all.size())));
+        float sc = Math.min(1f, w / (float) Math.max(1, f.width(b)));
+        if (sc < 0.6f) return false;
+        float bw = f.width(b) * sc;
+        KotobaDraw.scaledText(g, f, b, x + (w - bw) / 2f, y + (f.lineHeight * (1 - sc)) / 2f, sc, 0xFF7A1F12, false);
         return true;
     }
 }

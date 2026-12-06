@@ -28,6 +28,8 @@ public final class PromptBuilder {
         boolean wantPhrase = eventPhrase
                 || lm == LearningMode.PHRASE
                 || (lm == LearningMode.AUTO_PHRASE && masteryLevel >= cfg.autoPhraseMinLevel);
+        // Verb/adjective cards: dictionary form while new, an example sentence from Lv.2.
+        if (WordCards.isCard(e.id)) wantPhrase = masteryLevel >= 2;
         if (!ja) return english(e, wantPhrase);
         double phraseRoll = e.hasEn() ? roll / cfg.languageMix.japaneseRatio : roll;
         return japanese(e, wantPhrase ? chooseSentence(e.ja, phraseRoll) : null);
@@ -71,14 +73,14 @@ public final class PromptBuilder {
                     s.ko != null ? s.ko : e.ko,
                     List.copyOf(s.morae), List.copyOf(s.contour), -1,
                     headline.replace(" ", "").replace("　", ""), s.kana,
-                    List.of(s.kana), List.of(), headline);
+                    List.of(s.kana), List.of(), headline, s.gloss);
         }
         String headline = e.jaHeadline();
         String reading = j.kana;
         return new ChallengePrompt(e.id, e.category, "ja", "word", headline,
                 differs(headline, reading) ? reading : null, e.ko,
                 List.copyOf(j.morae), List.copyOf(j.contour), j.accentNucleus,
-                reading, j.kana, List.copyOf(j.aliases), List.copyOf(j.carrierPhrases), headline);
+                reading, j.kana, List.copyOf(j.aliases), List.copyOf(j.carrierPhrases), headline, j.gloss);
     }
 
     public static ChallengePrompt english(LexiconEntry e, boolean phrase) {
